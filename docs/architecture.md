@@ -42,7 +42,8 @@ Le cœur reste testable sans disque annexé.
 
 ## Pourquoi zéro socket (`griffe://`)
 
-Aucun port TCP n’est ouvert, y compris pendant que la GUI tourne. Tauri
+Aucun port TCP n’est ouvert, y compris pendant que la GUI tourne. Seul
+`griffe-web-dev`, binaire de développement jamais empaqueté, écoute en local. Tauri
 enregistre le protocole `griffe://`. Le handler convertit la requête
 webview en `http::Request` et l’exécute **en mémoire** contre le
 `axum::Router` de `griffe-web` (`tower::Service::oneshot`).
@@ -54,7 +55,7 @@ déguisé.
 La fenêtre n'écoute toujours aucun port. Les sorties sont la soumission
 SMTP vers le serveur écrit dans Le courrier, et la relève de ce même compte,
 pendant que le coffre est ouvert, en TLS. La relève tient une liaison IMAP
-dans le processus de la fenêtre (`griffe-imap`) : en-têtes par lots, corps
+dans le processus de la fenêtre (`griffe-mail`) : en-têtes par lots, corps
 ensuite, sans second compte et sans port en écoute. Marquer lu ouvre une
 liaison courte pour ne pas attendre la fin de l'index. L'heure et l'échec
 de la relève sont sur le miroir, pas dans le journal d'audit : un passage
@@ -109,23 +110,5 @@ de la fenêtre et la session du trousseau restent distinctes.
 
 ## Crates
 
-```
-crates/
-  griffe-core/      domaine + persistance + app — LE cœur
-    src/domain/     types sans IO (Money, VatRate, Siren, …)
-    src/store/      SQLCipher, migrations, sauvegarde
-    src/app/        Command/Query, Executor, audit, PendingAction
-    src/*.rs        modules métier (Command + Query + tests sur vraie base)
-  griffe-cli/       clap → core, exposé en bibliothèque
-  griffe-mcp/       rmcp stdio → core (outils = commandes, ressources = requêtes)
-  griffe-web/       axum + Maud + htmx ; pas de JS de framework
-  griffe-desktop/   Tauri v2 ; griffe:// → Router. L'ELF installé
-                    démarre aussi la CLI et le MCP avant la fenêtre.
-  griffe-invoice/   Typst → PDF/A-3b + XML CII EN 16931
-  griffe-docs/      Typst : PV, affectation, synthèse, 2033-A, liasse JSON
-```
-
-`domain` : aucune IO. `Money` = `i64` centimes. Ids = newtypes.
-
-Le reste (facture immuable, coffre v3, Nix, tests, fiscal, UI Atelier) :
-[`AGENTS.md`](../AGENTS.md).
+La carte des crates et les invariants (facture immuable, coffre v3, Nix,
+tests, fiscal, UI Atelier) sont dans [`AGENTS.md`](../AGENTS.md).

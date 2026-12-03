@@ -18,3 +18,13 @@ notion-bases.json
 
 /crates/griffe-desktop/binaries/typst*
 minisign.key
+
+# Secrets et fichiers d'environnement locaux
+.env
+.env.*
+*.pem
+notion-jeton
+# Sorties locales des scripts d'empaquetage (packaging/arch, sign-release.sh)
+/arch-pkg/
+/aur-src/
+/release-staging/

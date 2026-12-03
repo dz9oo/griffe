@@ -14,8 +14,10 @@ Griffe est une **lettre du matin**, pas un dashboard. Trois pièces :
 | `--paper-2` | `#e8e0d2` | fond secondaire |
 | `--ink` | `#1c1814` | texte |
 | `--ink-2` | `#6a635a` | secondaire |
+| `--rule` | `#d0c6b4` | filets, bordures |
 | `--seal` | `#9f3218` | accent |
 | `--seal-soft` | `#f0d8cf` | accent faible |
+| `--ok` | `#3d5c45` | état réussi |
 
 Polices vendorisées (OFL) : Newsreader (titres, nom), Source Sans 3 (UI).
 Aucune Google Font. Thème sombre retiré de la chrome.

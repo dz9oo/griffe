@@ -33,7 +33,7 @@ cadences et modèles, ouverture d’un brouillon dans le client mail, sans que F
 
 - Opportunité : `next_action_at` obligatoire, `late_actions(conn, today)`, `LogInteraction`.
 - Dashboard lot 46 : bloc « Aujourd’hui » (relances d’opportunité en retard, impayés, échéances).
-- README / CLAUDE.md parlent de brouillons **`.eml`** ouverts dans le client par défaut.
+- README / AGENTS.md parlent de brouillons **`.eml`** ouverts dans le client par défaut.
   **Ce n’est pas implémenté** (aucun `.eml` / `mailto` dans le code). L’item feuille de route
   « Relances de paiement configurables au-delà des brouillons `.eml` actuels » est donc à
   prendre au pied de la lettre : d’abord les brouillons, puis les cadences.

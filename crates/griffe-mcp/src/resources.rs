@@ -1,6 +1,6 @@
 //! Ressources MCP `griffe://clients` (les clients actifs) et `griffe://clients/{référence}`
 //! (fiche d'un client, contacts et références comprises) — la doctrine annoncée dans
-//! `CLAUDE.md` (« ressources = requêtes ») n'avait jusqu'ici aucune ressource réelle. Une
+//! `AGENTS.md` (« ressources = requêtes ») n'avait jusqu'ici aucune ressource réelle. Une
 //! lecture de ressource coûte moins de jetons à un agent qu'un appel d'outil de liste, et ne
 //! laisse aucune trace dans le journal d'audit (une lecture n'en est pas une, comme toute
 //! `Query` — voir `griffe_core::app`).

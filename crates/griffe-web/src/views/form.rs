@@ -159,7 +159,7 @@ pub fn checkbox(name: &str, label: &str) -> Markup {
     }
 }
 
-/// Champ caché — porte la révision optimiste d'une entité en édition (voir `CLAUDE.md`,
+/// Champ caché — porte la révision optimiste d'une entité en édition (voir `griffe_core::app::revision`,
 /// « garde-fou d'écriture concurrente ») : invisible, mais bien soumis avec le reste du
 /// formulaire.
 pub fn hidden(name: &str, value: &str) -> Markup {
