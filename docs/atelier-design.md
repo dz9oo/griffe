@@ -651,7 +651,7 @@ IO inchangée : `.eml` et justificatifs = adaptateur ; `today` = adaptateur.
 
 ## 10. Lots pour l’appliquer
 
-Chaque lot : `just check` + `nix flake check`, entrée dans `CLAUDE.md`.
+Chaque lot : `just check` + `nix flake check`, et une section dans `CHANGELOG.md` si la personne qui se sert de Griffe voit le changement.
 Ne pas tout fondre lundi.
 
 **Lot 48 — Coque Atelier.** Tokens papier, polices vendorisées, chrome à trois
