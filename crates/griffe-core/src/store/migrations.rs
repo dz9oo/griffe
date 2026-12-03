@@ -138,3 +138,116 @@ pub fn migrations() -> Migrations<'static> {
             .down(include_str!("migrations/0059_exchange_links_down.sql")),
     ])
 }
+
+#[cfg(test)]
+mod registry_tests {
+    //! Le registre et le dossier `migrations/` disent la même chose. Convention explicite :
+    //! tout fichier du dossier est `NNNN_nom_up.sql` ou `NNNN_nom_down.sql`, chaque paire est
+    //! enregistrée dans `migrations()`, dans l'ordre des numéros. Un fichier oublié du registre
+    //! ne serait jamais appliqué ; un fichier étranger n'a rien à faire là. L'erreur le nomme.
+
+    use std::collections::BTreeSet;
+    use std::path::Path;
+
+    /// Le code du registre seul : tout ce qui précède ce module de test.
+    fn registry_source() -> &'static str {
+        let source = include_str!("migrations.rs");
+        source
+            .split("#[cfg(test)]")
+            .next()
+            .expect("migrations.rs a un registre")
+    }
+
+    /// `migrations/NNNN_nom_up.sql`, dans l'ordre où `migrations()` les inclut.
+    fn registered_in_order() -> Vec<String> {
+        registry_source()
+            .split("\"migrations/")
+            .skip(1)
+            .filter_map(|tail| tail.split('"').next())
+            .map(str::to_owned)
+            .collect()
+    }
+
+    /// `(numéro, sens)` si `name` suit la convention, sinon `None`.
+    fn parse_migration_name(name: &str) -> Option<(u32, &str)> {
+        let stem = name.strip_suffix(".sql")?;
+        let (rest, direction) = stem
+            .strip_suffix("_up")
+            .map(|rest| (rest, "up"))
+            .or_else(|| stem.strip_suffix("_down").map(|rest| (rest, "down")))?;
+        let number = rest.get(..4)?;
+        let label = rest.get(4..)?.strip_prefix('_')?;
+        let well_formed = number.bytes().all(|b| b.is_ascii_digit())
+            && !label.is_empty()
+            && label
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
+        well_formed.then(|| (number.parse().expect("quatre chiffres"), direction))
+    }
+
+    #[test]
+    fn every_file_in_the_migrations_folder_is_a_registered_migration() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/store/migrations");
+        let on_disk: BTreeSet<String> = std::fs::read_dir(&dir)
+            .expect("dossier des migrations lisible")
+            .map(|entry| {
+                entry
+                    .expect("entrée lisible")
+                    .file_name()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+            .collect();
+        let registered: BTreeSet<String> = registered_in_order().into_iter().collect();
+
+        let foreign: Vec<_> = on_disk
+            .iter()
+            .filter(|name| parse_migration_name(name).is_none())
+            .collect();
+        assert!(
+            foreign.is_empty(),
+            "fichiers qui ne sont pas des migrations dans {} : {foreign:?} \
+             (attendu NNNN_nom_up.sql / NNNN_nom_down.sql ; la documentation va ailleurs)",
+            dir.display()
+        );
+        let orphans: Vec<_> = on_disk.difference(&registered).collect();
+        assert!(
+            orphans.is_empty(),
+            "migrations présentes dans {} mais absentes de migrations() : {orphans:?}",
+            dir.display()
+        );
+        let missing: Vec<_> = registered.difference(&on_disk).collect();
+        assert!(
+            missing.is_empty(),
+            "migrations enregistrées mais absentes de {} : {missing:?}",
+            dir.display()
+        );
+    }
+
+    #[test]
+    fn the_registry_lists_each_pair_once_in_numbering_order() {
+        let registered = registered_in_order();
+        assert!(!registered.is_empty(), "registre vide");
+        for (index, pair) in registered.chunks(2).enumerate() {
+            let expected = u32::try_from(index + 1).expect("moins de 2^32 migrations");
+            let [up, down] = pair else {
+                panic!("migration sans son down : {pair:?}");
+            };
+            assert_eq!(
+                parse_migration_name(up),
+                Some((expected, "up")),
+                "position {expected} du registre : attendu {expected:04}_…_up.sql, trouvé {up}"
+            );
+            assert_eq!(
+                parse_migration_name(down),
+                Some((expected, "down")),
+                "position {expected} du registre : attendu {expected:04}_…_down.sql, trouvé {down}"
+            );
+            assert_eq!(
+                up.strip_suffix("_up.sql"),
+                down.strip_suffix("_down.sql"),
+                "le down de {up} doit porter le même nom : {down}"
+            );
+        }
+    }
+}
