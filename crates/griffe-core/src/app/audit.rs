@@ -150,6 +150,8 @@ pub enum ChainStatus {
 /// stocké. Détecte toute altération directe de la base, en contournement de la couche
 /// applicative.
 ///
+/// Règle métier `R-COF-03` du guide du développeur.
+///
 /// # Errors
 ///
 /// Retourne une erreur si la lecture du journal échoue.
