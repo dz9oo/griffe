@@ -1291,7 +1291,7 @@ async fn a_clear_morning_says_nothing_is_due_and_hides_the_columns() {
                     &griffe_core::company::SetCompanyProfile {
                         name: "Nova Dev".into(),
                         legal_form: "SASU".into(),
-                        siren: griffe_core::domain::Siren::parse("889112348").unwrap(),
+                        siren: griffe_core::domain::Siren::parse("886019181").unwrap(),
                         vat_number: None,
                         address: griffe_core::domain::Address {
                             street: "3 allée des Tanneurs".into(),
@@ -1735,7 +1735,7 @@ async fn les_affaires_lists_three_chapters_and_opens_a_dossier() {
                 &CreateContact {
                     client_id,
                     name: "Camille".into(),
-                    email: Some("camille@exemple.fr".into()),
+                    email: Some("camille@exemple.test".into()),
                     phone: None,
                     role: None,
                     given_name: String::new(),
@@ -1749,7 +1749,7 @@ async fn les_affaires_lists_three_chapters_and_opens_a_dossier() {
         Executor::new(&mut store)
             .execute(
                 &SetFollowUpSender {
-                    email: "moi@exemple.fr".into(),
+                    email: "moi@exemple.test".into(),
                     name: Some("Moi".into()),
                 },
                 &human_ctx(),
@@ -2126,7 +2126,7 @@ async fn le_jour_nomme_les_conversations_et_le_dossier_note_fiche_estimation_ren
                     .header("content-type", "application/x-www-form-urlencoded")
                     .header("HX-Request", "true")
                     .body(Body::from(
-                        "who=Le+porc+du+Val&street=1+rue+du+Marche&postal_code=59292&city=Aubigny&representative=Jean&email=porc@exemple.fr&phone=0600000000&client_revision=1&contact_id=&contact_revision=",
+                        "who=Le+porc+du+Val&street=1+rue+du+Marche&postal_code=59292&city=Aubigny&representative=Jean&email=porc@exemple.test&phone=0600000000&client_revision=1&contact_id=&contact_revision=",
                     ))
                     .unwrap(),
             )
@@ -2201,7 +2201,7 @@ async fn la_societe_opens_on_the_plateau_and_folds_each_chapter() {
                     &griffe_core::company::SetCompanyProfile {
                         name: "Lumen Conseil".into(),
                         legal_form: "SASU".into(),
-                        siren: griffe_core::domain::Siren::parse("552100554").unwrap(),
+                        siren: griffe_core::domain::Siren::parse("559999008").unwrap(),
                         vat_number: None,
                         address: griffe_core::domain::Address {
                             street: "18 rue des Ateliers".into(),
@@ -2530,7 +2530,7 @@ async fn la_societe_opens_on_the_plateau_and_folds_each_chapter() {
                 assert!(page.contains("class=\"letter reglages-desk\""), "{page}");
                 assert_eq!(page.matches("reglages-card").count(), 2, "{page}");
                 assert!(page.contains("ul class=\"people\""), "{page}");
-                assert!(page.contains("552100554"), "le SIREN déjà écrit : {page}");
+                assert!(page.contains("559999008"), "le SIREN déjà écrit : {page}");
                 assert!(page.contains("pas un formulaire de paramètres"), "{page}");
                 assert!(page.contains(">Le coffre<"), "{page}");
                 assert!(page.contains("Modifier la carte"), "{page}");
@@ -3248,7 +3248,7 @@ async fn filing_september_ca3_does_not_clear_august() {
                     &griffe_core::company::SetCompanyProfile {
                         name: "Lumen Conseil".into(),
                         legal_form: "SASU".into(),
-                        siren: griffe_core::domain::Siren::parse("552100554").unwrap(),
+                        siren: griffe_core::domain::Siren::parse("559999008").unwrap(),
                         vat_number: None,
                         address: griffe_core::domain::Address {
                             street: "18 rue des Ateliers".into(),
@@ -3417,7 +3417,7 @@ async fn a_vat_carry_in_posted_from_the_letter_fills_case_25() {
                     &griffe_core::company::SetCompanyProfile {
                         name: "Lumen Conseil".into(),
                         legal_form: "SASU".into(),
-                        siren: griffe_core::domain::Siren::parse("552100554").unwrap(),
+                        siren: griffe_core::domain::Siren::parse("559999008").unwrap(),
                         vat_number: None,
                         address: griffe_core::domain::Address {
                             street: "18 rue des Ateliers".into(),
@@ -3534,7 +3534,7 @@ async fn letter_vat_reversal_drops_the_carried_credit() {
                     &griffe_core::company::SetCompanyProfile {
                         name: "Lumen Conseil".into(),
                         legal_form: "SASU".into(),
-                        siren: griffe_core::domain::Siren::parse("552100554").unwrap(),
+                        siren: griffe_core::domain::Siren::parse("559999008").unwrap(),
                         vat_number: None,
                         address: griffe_core::domain::Address {
                             street: "18 rue des Ateliers".into(),
@@ -3675,7 +3675,7 @@ async fn letter_writes_the_month_vat_once_and_the_morning_letter_stays_plain() {
                     &griffe_core::company::SetCompanyProfile {
                         name: "Lumen Conseil".into(),
                         legal_form: "SASU".into(),
-                        siren: griffe_core::domain::Siren::parse("552100554").unwrap(),
+                        siren: griffe_core::domain::Siren::parse("559999008").unwrap(),
                         vat_number: None,
                         address: griffe_core::domain::Address {
                             street: "18 rue des Ateliers".into(),
@@ -3877,7 +3877,7 @@ async fn requesting_the_december_credit_from_the_letter_fills_case_26() {
                     &griffe_core::company::SetCompanyProfile {
                         name: "Lumen Conseil".into(),
                         legal_form: "SASU".into(),
-                        siren: griffe_core::domain::Siren::parse("552100554").unwrap(),
+                        siren: griffe_core::domain::Siren::parse("559999008").unwrap(),
                         vat_number: None,
                         address: griffe_core::domain::Address {
                             street: "18 rue des Ateliers".into(),
@@ -5260,7 +5260,7 @@ async fn editing_a_client_changes_only_the_provided_fields_and_bumps_the_revisio
                 .method("POST")
                 .uri(format!("/clients/{id}"))
                 .header("content-type", "application/x-www-form-urlencoded")
-                .body(Body::from("revision=1&name=Kappa+Software&siren=552100554"))
+                .body(Body::from("revision=1&name=Kappa+Software&siren=559999008"))
                 .unwrap(),
         )
         .await
@@ -5282,7 +5282,7 @@ async fn editing_a_client_changes_only_the_provided_fields_and_bumps_the_revisio
         .unwrap();
     let body = body_text(detail).await;
     assert!(body.contains("Kappa Software"), "nom conservé : {body}");
-    assert!(body.contains("552100554"), "siren appliqué : {body}");
+    assert!(body.contains("559999008"), "siren appliqué : {body}");
 }
 
 #[tokio::test]
@@ -6067,7 +6067,7 @@ async fn unlocked_state_with_activity(db_path: &Path) -> AppState {
             &griffe_core::company::SetCompanyProfile {
                 name: "Argon Digital".to_string(),
                 legal_form: "SASU".to_string(),
-                siren: griffe_core::domain::Siren::parse("552100554").unwrap(),
+                siren: griffe_core::domain::Siren::parse("559999008").unwrap(),
                 vat_number: None,
                 address: griffe_core::domain::Address {
                     street: "12 rue de la Paix".to_string(),
@@ -6407,7 +6407,7 @@ async fn closing_a_year_from_the_window_then_downloading_its_documents() {
         fec.headers()
             .get("content-disposition")
             .map(|v| v.to_str().unwrap()),
-        Some("attachment; filename=\"552100554FEC20261231.txt\"")
+        Some("attachment; filename=\"559999008FEC20261231.txt\"")
     );
     let fec_body = body_text(fec).await;
     assert!(
@@ -8088,7 +8088,7 @@ async fn a_first_launch_is_guided_from_the_window_without_the_console() {
     assert!(dashboard.contains("id=\"next-step\""), "{dashboard}");
 
     // Le profil complet, depuis le formulaire de l'écran société.
-    let form = "name=Nova+Dev&legal_form=SASU&siren=889112348&vat_number=FR16889112348\
+    let form = "name=Nova+Dev&legal_form=SASU&siren=886019181&vat_number=FR20886019181\
                 &street=3+all%C3%A9e+des+Tanneurs&postal_code=44000&city=Nantes&country=FR\
                 &share_capital=1000&share_count=100&rcs_city=Nantes&iban=\
                 &fiscal_year_end=30%2F09&vat_regime=real_simplified\
@@ -9784,7 +9784,7 @@ async fn engaged_conversations_finish_their_series_and_a_new_one_takes_three_mom
                     &CreateContact {
                         client_id,
                         name: "Camille".into(),
-                        email: Some("camille@exemple.fr".into()),
+                        email: Some("camille@exemple.test".into()),
                         phone: None,
                         role: None,
                         given_name: String::new(),
@@ -9798,7 +9798,7 @@ async fn engaged_conversations_finish_their_series_and_a_new_one_takes_three_mom
             Executor::new(&mut store)
                 .execute(
                     &SetFollowUpSender {
-                        email: "moi@exemple.fr".into(),
+                        email: "moi@exemple.test".into(),
                         name: Some("Moi".into()),
                     },
                     &human_ctx(),
@@ -10118,9 +10118,9 @@ async fn the_genre_changes_only_the_words() {
         let mut store =
             Store::open_with_passphrase(&db_path, &Passphrase::from(PASSPHRASE)).unwrap();
         for (name, email) in [
-            ("Camille", "camille@exemple.fr"),
-            ("Nina", "nina@exemple.fr"),
-            ("Léo", "leo@exemple.fr"),
+            ("Camille", "camille@exemple.test"),
+            ("Nina", "nina@exemple.test"),
+            ("Léo", "leo@exemple.test"),
         ] {
             Executor::new(&mut store)
                 .execute(
@@ -10142,7 +10142,7 @@ async fn the_genre_changes_only_the_words() {
         Executor::new(&mut store)
             .execute(
                 &SetFollowUpSender {
-                    email: "moi@exemple.fr".into(),
+                    email: "moi@exemple.test".into(),
                     name: Some("Moi".into()),
                 },
                 &human_ctx(),
@@ -11362,7 +11362,7 @@ async fn october_first_declares_september_vat_and_closes_the_year_that_just_ende
                     &griffe_core::company::SetCompanyProfile {
                         name: "Lumen Conseil".into(),
                         legal_form: "SASU".into(),
-                        siren: griffe_core::domain::Siren::parse("552100554").unwrap(),
+                        siren: griffe_core::domain::Siren::parse("559999008").unwrap(),
                         vat_number: None,
                         address: griffe_core::domain::Address {
                             street: "18 rue des Ateliers".into(),
@@ -11603,16 +11603,16 @@ async fn two_fiches_with_the_same_respondent_open_under_qui() {
     let db_path = test_db_path("two-qui");
     let mut store = Store::create(&db_path, &Passphrase::from(PASSPHRASE)).unwrap();
     for (qui, piste) in [
-        ("Mairie de Hornaing", "site"),
-        ("Mairie de Somain", "accessibilité"),
+        ("Mairie de Valvert", "site"),
+        ("Mairie de Valbrune", "accessibilité"),
     ] {
         Executor::new(&mut store)
             .execute(
                 &CreateProspect {
                     prospect_name: qui.into(),
                     address: None,
-                    representative: Some("Frédéric DELANNOY".into()),
-                    email: Some("mairie@exemple.fr".into()),
+                    representative: Some("Frédéric MARVAL".into()),
+                    email: Some("mairie@exemple.test".into()),
                     phone: None,
                     name: piste.into(),
                     amount: Money::ZERO,
@@ -11647,18 +11647,18 @@ async fn two_fiches_with_the_same_respondent_open_under_qui() {
             .unwrap(),
     )
     .await;
-    assert!(list.contains("Mairie de Hornaing"), "{list}");
-    assert!(list.contains("Mairie de Somain"), "{list}");
+    assert!(list.contains("Mairie de Valvert"), "{list}");
+    assert!(list.contains("Mairie de Valbrune"), "{list}");
     assert!(
-        list.contains("href=\"/affaires/Mairie%20de%20Hornaing?vue=tas\""),
+        list.contains("href=\"/affaires/Mairie%20de%20Valvert?vue=tas\""),
         "{list}"
     );
     assert!(
-        list.contains("href=\"/affaires/Mairie%20de%20Somain?vue=tas\""),
+        list.contains("href=\"/affaires/Mairie%20de%20Valbrune?vue=tas\""),
         "{list}"
     );
     assert!(
-        !list.contains(">Frédéric DELANNOY<"),
+        !list.contains(">Frédéric MARVAL<"),
         "la liste nomme le Qui : {list}"
     );
 
@@ -11675,15 +11675,15 @@ async fn two_fiches_with_the_same_respondent_open_under_qui() {
             .unwrap(),
     )
     .await;
-    assert!(found.contains("Mairie de Hornaing"), "{found}");
-    assert!(found.contains("Mairie de Somain"), "{found}");
+    assert!(found.contains("Mairie de Valvert"), "{found}");
+    assert!(found.contains("Mairie de Valbrune"), "{found}");
 
-    let hornaing = body_text(
+    let valvert = body_text(
         router
             .clone()
             .oneshot(
                 Request::builder()
-                    .uri("/affaires/Mairie%20de%20Hornaing")
+                    .uri("/affaires/Mairie%20de%20Valvert")
                     .body(Body::empty())
                     .unwrap(),
             )
@@ -11691,15 +11691,15 @@ async fn two_fiches_with_the_same_respondent_open_under_qui() {
             .unwrap(),
     )
     .await;
-    assert!(hornaing.contains("Mairie de Hornaing"), "{hornaing}");
-    assert!(hornaing.contains("Frédéric DELANNOY"), "{hornaing}");
-    assert!(!hornaing.contains("règle métier"), "{hornaing}");
+    assert!(valvert.contains("Mairie de Valvert"), "{valvert}");
+    assert!(valvert.contains("Frédéric MARVAL"), "{valvert}");
+    assert!(!valvert.contains("règle métier"), "{valvert}");
 
     let shared = body_text(
         router
             .oneshot(
                 Request::builder()
-                    .uri("/affaires/Fr%C3%A9d%C3%A9ric%20DELANNOY")
+                    .uri("/affaires/Fr%C3%A9d%C3%A9ric%20MARVAL")
                     .body(Body::empty())
                     .unwrap(),
             )
@@ -11708,8 +11708,8 @@ async fn two_fiches_with_the_same_respondent_open_under_qui() {
     )
     .await;
     assert!(shared.contains("Plusieurs fiches"), "{shared}");
-    assert!(shared.contains("Mairie de Hornaing"), "{shared}");
-    assert!(shared.contains("Mairie de Somain"), "{shared}");
+    assert!(shared.contains("Mairie de Valvert"), "{shared}");
+    assert!(shared.contains("Mairie de Valbrune"), "{shared}");
     assert!(!shared.contains("règle métier"), "{shared}");
 }
 
@@ -12063,7 +12063,7 @@ async fn travaux_is_read_as_prose_and_written_as_markdown_that_saves_itself() {
     assert!(!editing.contains("work-prose"), "{editing}");
     assert!(!editing.contains("/travaux/apercu"), "{editing}");
 
-    let source = "# Le chantier\n\nUne *ligne*.\n\n- un\n\n> dit\n\n`code`\n\n[voir](https://exemple.fr/page)\n\n![plan](https://exemple.fr/plan.png)\n\n<script>alert(1)</script>\n";
+    let source = "# Le chantier\n\nUne *ligne*.\n\n- un\n\n> dit\n\n`code`\n\n[voir](https://exemple.test/page)\n\n![plan](https://exemple.test/plan.png)\n\n<script>alert(1)</script>\n";
     let saved = router
         .clone()
         .oneshot(
@@ -12126,8 +12126,8 @@ async fn travaux_is_read_as_prose_and_written_as_markdown_that_saves_itself() {
     assert!(read.contains("<li>un</li>"), "{read}");
     assert!(read.contains("<blockquote>"), "{read}");
     assert!(read.contains("<code>code</code>"), "{read}");
-    assert!(read.contains("voir (https://exemple.fr/page)"), "{read}");
-    assert!(!read.contains("<a href=\"https://exemple.fr"), "{read}");
+    assert!(read.contains("voir (https://exemple.test/page)"), "{read}");
+    assert!(!read.contains("<a href=\"https://exemple.test"), "{read}");
     assert!(!read.contains("<img"), "{read}");
     assert!(!read.contains("plan.png"), "{read}");
     assert!(!read.to_ascii_lowercase().contains("<script"), "{read}");
@@ -13350,7 +13350,7 @@ async fn le_courrier_garde_le_mot_de_passe_et_arme_une_lettre() {
                 .header("content-type", "application/x-www-form-urlencoded")
                 .header("HX-Request", "true")
                 .body(Body::from(
-                    "subject_line=Sujet+relu&body=Une+ligne.%0A%0Ahttps%3A%2F%2Fatelier.example%2Fconformite%3Futm_source%3Dmairie%26utm_medium%3Demail%26utm_campaign%3Dautomne-2026",
+                    "subject_line=Sujet+relu&body=Une+ligne.%0A%0Ahttps%3A%2F%2Fatelier.example%2Fconformite%3Futm_source%3Dmairie%26utm_medium%3Demail%26utm_campaign%3Dvalvert-essai",
                 ))
                 .unwrap(),
         )
@@ -13367,7 +13367,7 @@ async fn le_courrier_garde_le_mot_de_passe_et_arme_une_lettre() {
         "{reread_body}"
     );
     assert!(
-        reread_body.contains("https://atelier.example/conformite?utm_source=mairie&amp;utm_medium=email&amp;utm_campaign=automne-2026"),
+        reread_body.contains("https://atelier.example/conformite?utm_source=mairie&amp;utm_medium=email&amp;utm_campaign=valvert-essai"),
         "{reread_body}"
     );
     assert!(
@@ -13779,7 +13779,7 @@ async fn la_fiche_refuse_une_adresse_illisible_et_ecrire_prend_la_nouvelle() {
             .revision
     };
     let first = format!(
-        "who=Atelier+Copie&given_name=Ada&email=ada.ancienne%40exemple.fr&phone=&client_revision={revision}&contact_id=&contact_revision=&street=&postal_code=&city="
+        "who=Atelier+Copie&given_name=Ada&email=ada.ancienne%40exemple.test&phone=&client_revision={revision}&contact_id=&contact_revision=&street=&postal_code=&city="
     );
     let saved = body_text(
         router
@@ -13806,7 +13806,7 @@ async fn la_fiche_refuse_une_adresse_illisible_et_ecrire_prend_la_nouvelle() {
             .unwrap();
         assert_eq!(
             client.switchboard_email.as_deref(),
-            Some("ada.ancienne@exemple.fr")
+            Some("ada.ancienne@exemple.test")
         );
         let contact = griffe_core::clients::correspondent(store.connection(), client_id)
             .unwrap()
@@ -13854,11 +13854,14 @@ async fn la_fiche_refuse_une_adresse_illisible_et_ecrire_prend_la_nouvelle() {
             .unwrap(),
     )
     .await;
-    assert!(kept.contains("value=\"ada.ancienne@exemple.fr\""), "{kept}");
+    assert!(
+        kept.contains("value=\"ada.ancienne@exemple.test\""),
+        "{kept}"
+    );
     assert!(!kept.contains("ada sans arobase"), "{kept}");
 
     let next = format!(
-        "who=Atelier+Copie&given_name=Ada&email=ada.nouvelle%40exemple.fr&phone=&client_revision={client_revision}&contact_id={contact_id}&contact_revision={contact_revision}&street=&postal_code=&city="
+        "who=Atelier+Copie&given_name=Ada&email=ada.nouvelle%40exemple.test&phone=&client_revision={client_revision}&contact_id={contact_id}&contact_revision={contact_revision}&street=&postal_code=&city="
     );
     let updated = body_text(
         router
@@ -13892,8 +13895,8 @@ async fn la_fiche_refuse_une_adresse_illisible_et_ecrire_prend_la_nouvelle() {
     )
     .await;
     assert!(letter.contains("Le standard"), "{letter}");
-    assert!(letter.contains("ada.nouvelle@exemple.fr"), "{letter}");
-    assert!(!letter.contains("ada.ancienne@exemple.fr"), "{letter}");
+    assert!(letter.contains("ada.nouvelle@exemple.test"), "{letter}");
+    assert!(!letter.contains("ada.ancienne@exemple.test"), "{letter}");
 }
 
 #[tokio::test]
@@ -14023,7 +14026,7 @@ fn plant_letter(
             seen: false,
             notice: notice.map(str::to_string),
             notice_address: (notice == Some("certain"))
-                .then(|| "contact@atelier-du-mail.fr".into()),
+                .then(|| "contact@atelier-du-mail.test".into()),
             folder_role: "inbox".into(),
             choice_of: None,
             choice_ids: None,
@@ -14049,7 +14052,7 @@ async fn the_box_page_reads_a_letter_and_confirms_a_failed_address() {
         .execute_batch(
             "INSERT INTO clients (id, name, created_at, switchboard_email) VALUES
                 ('c1', 'Camille', '2026-09-01T00:00:00Z', 'camille@riviere.test'),
-                ('c2', 'Atelier', '2026-09-01T00:00:00Z', 'contact@atelier-du-mail.fr');
+                ('c2', 'Atelier', '2026-09-01T00:00:00Z', 'contact@atelier-du-mail.test');
              INSERT INTO opportunities (
                 id, client_id, name, stage, amount_cents, probability_percent,
                 next_action_at, created_at
@@ -14060,7 +14063,7 @@ async fn the_box_page_reads_a_letter_and_confirms_a_failed_address() {
                 ('camille-1@riviere.test', 'c1', 'o1', 'auto'),
                 ('bounce@mx.example', 'c2', 'o2', 'auto');
              INSERT INTO address_fault (client_id, address, status, message_id) VALUES
-                ('c2', 'contact@atelier-du-mail.fr', 'failed', 'bounce@mx.example');",
+                ('c2', 'contact@atelier-du-mail.test', 'failed', 'bounce@mx.example');",
         )
         .unwrap();
     let reply = plant_letter(
@@ -14506,7 +14509,7 @@ async fn the_box_page_reads_a_letter_and_confirms_a_failed_address() {
                 .header("content-type", "application/x-www-form-urlencoded")
                 .header("HX-Request", "true")
                 .body(Body::from(format!(
-                    "client_id=c2&address=contact%40atelier-du-mail.fr&vue=echec&lettre={bounce}"
+                    "client_id=c2&address=contact%40atelier-du-mail.test&vue=echec&lettre={bounce}"
                 )))
                 .unwrap(),
         )
@@ -14719,11 +14722,11 @@ fn save_account(store: &mut Store, preset: &str, imap_host: &str) {
         .execute(
             &griffe_core::mail::SaveMailAccount {
                 from_name: Some("Nicolas".to_string()),
-                from_address: "nicolas@lumen-conseil.fr".to_string(),
+                from_address: "nicolas@lumen-conseil.test".to_string(),
                 host: "smtp.exemple.test".to_string(),
                 port: 587,
                 tls: "starttls".to_string(),
-                username: "nicolas@lumen-conseil.fr".to_string(),
+                username: "nicolas@lumen-conseil.test".to_string(),
                 preset: preset.to_string(),
                 imap_host: imap_host.to_string(),
                 imap_port: 993,
@@ -14797,7 +14800,7 @@ async fn the_box_says_it_is_reading_and_the_poll_stops_at_rest() {
             read: 3,
             total: Some(14),
         },
-        "nicolas@lumen-conseil.fr",
+        "nicolas@lumen-conseil.test",
     );
     let empty_router = griffe_web::router(empty.clone());
     let (_, trigger, reading) = read_route(&empty_router, "/boite").await;
@@ -14805,7 +14808,7 @@ async fn the_box_says_it_is_reading_and_the_poll_stops_at_rest() {
     assert!(reading.contains("Griffe lit la réception."), "{reading}");
     assert!(reading.contains("3 sur 14"), "{reading}");
     assert!(
-        reading.contains("La réception · nicolas@lumen-conseil.fr"),
+        reading.contains("La réception · nicolas@lumen-conseil.test"),
         "{reading}"
     );
     assert!(reading.contains("Les lettres arrivent."), "{reading}");
@@ -14831,12 +14834,12 @@ async fn the_box_says_it_is_reading_and_the_poll_stops_at_rest() {
 
     empty.note_lecture(
         griffe_core::mail::LecturePhase::Failed,
-        "nicolas@lumen-conseil.fr",
+        "nicolas@lumen-conseil.test",
     );
     let (_, _, failed) = read_route(&empty_router, "/boite").await;
     assert!(failed.contains("Le compte n'a pas répondu."), "{failed}");
     assert!(
-        failed.contains("nicolas@lumen-conseil.fr · nouvel essai dans un instant."),
+        failed.contains("nicolas@lumen-conseil.test · nouvel essai dans un instant."),
         "{failed}"
     );
     assert!(failed.contains("Aucune lettre pour l'instant."), "{failed}");
@@ -14856,7 +14859,7 @@ async fn the_box_says_it_is_reading_and_the_poll_stops_at_rest() {
 
     empty.note_lecture(
         griffe_core::mail::LecturePhase::Filing { on_dossier: 1 },
-        "nicolas@lumen-conseil.fr",
+        "nicolas@lumen-conseil.test",
     );
     let (_, _, filing) = read_route(&empty_router, "/boite").await;
     assert!(
@@ -14915,7 +14918,7 @@ async fn the_box_says_it_is_reading_and_the_poll_stops_at_rest() {
             read: 1,
             total: Some(1),
         },
-        "nicolas@lumen-conseil.fr",
+        "nicolas@lumen-conseil.test",
     );
     let filled_router = griffe_web::router(filled.clone());
     let (_, _, reread) = read_route(&filled_router, "/boite").await;
@@ -14951,7 +14954,7 @@ async fn the_box_says_it_is_reading_and_the_poll_stops_at_rest() {
 
     filled.note_lecture(
         griffe_core::mail::LecturePhase::Arrived { fresh: 1 },
-        "nicolas@lumen-conseil.fr",
+        "nicolas@lumen-conseil.test",
     );
     let (_, _, one) = read_route(&filled_router, "/boite").await;
     assert!(one.contains("Une lettre nouvelle."), "{one}");
@@ -14961,7 +14964,7 @@ async fn the_box_says_it_is_reading_and_the_poll_stops_at_rest() {
 
     filled.note_lecture(
         griffe_core::mail::LecturePhase::Failed,
-        "nicolas@lumen-conseil.fr",
+        "nicolas@lumen-conseil.test",
     );
     let (_, _, quiet_fail) = read_route(&filled_router, "/boite?vue=tout").await;
     assert!(
@@ -15005,7 +15008,7 @@ async fn a_ready_icloud_box_waits_for_the_addresses() {
     engage_releve(&state);
     state.note_lecture(
         griffe_core::mail::LecturePhase::Opening,
-        "nicolas@lumen-conseil.fr",
+        "nicolas@lumen-conseil.test",
     );
     let router = griffe_web::router(state);
     let (_, _, body) = read_route(&router, "/boite").await;
@@ -15036,7 +15039,7 @@ async fn the_dossier_thread_holds_the_reply_and_refuses_a_dead_address() {
         &mut store,
         "Atelier",
         None,
-        Some("contact@atelier-du-mail.fr"),
+        Some("contact@atelier-du-mail.test"),
         "Enseigne",
     );
     plant_from(
@@ -15052,7 +15055,7 @@ async fn the_dossier_thread_holds_the_reply_and_refuses_a_dead_address() {
         &store,
         2,
         "<atelier-fil@boite.test>",
-        "contact@atelier-du-mail.fr",
+        "contact@atelier-du-mail.test",
         "Atelier",
         "Re: Enseigne",
         "PHRASE-MORT",
@@ -15077,7 +15080,7 @@ async fn the_dossier_thread_holds_the_reply_and_refuses_a_dead_address() {
         .execute(
             &griffe_core::mail::MarkAddress {
                 client_id: atelier.0.clone(),
-                address: "contact@atelier-du-mail.fr".into(),
+                address: "contact@atelier-du-mail.test".into(),
                 status: griffe_core::mail::AddressFault::Failed,
                 message_id: None,
             },
