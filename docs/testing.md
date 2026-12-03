@@ -23,7 +23,8 @@ de l’argent, de la conformité, ou des données.
 deny+audit, puis clippy Tauri/`griffe-desktop`).
 La CI GitHub joue la même porte en deux jobs (tests sans fenêtre, puis
 clippy Tauri) pour tenir sur le SSD du runner, et y ajoute
-`just packaging-check`. Elle ne joue ni `nix flake check` ni `just site-check`.
+`just packaging-check`. Elle ne joue pas `nix flake check`. `just site-check`
+tourne dans `pages.yml`, sur une PR qui touche `site/` et avant chaque publication.
 `nix flake check` avant de considérer un chantier terminé.
 
 Le devShell Nix (et `just test`) posent `GRIFFE_TEST_KDF=1` (Argon2id

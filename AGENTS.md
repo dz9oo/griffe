@@ -171,7 +171,7 @@ décrites dans [`docs/design.md`](docs/design.md), plutôt qu’une valeur en du
 |---|---|---|
 | `just check` | fmt, clippy `-D warnings` hors fenêtre, machete, nextest, deny + audit, puis clippy Tauri | oui, en deux jobs (`check`, `desktop`) |
 | `just packaging-check` | signatures minisign, installeurs, paquet pacman | oui (job `check`) |
-| `just site-check` | vitrine `site/` | non : à lancer si tu touches `site/` |
+| `just site-check` | vitrine `site/` | oui, par `pages.yml` : sur une PR qui touche `site/`, et avant chaque publication |
 | `nix flake check` | build Nix, clippy, fmt | non : à lancer avant de dire « terminé » |
 
 Nix ne voit que les fichiers suivis : `git add` avant `nix flake check`. Une
