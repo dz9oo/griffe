@@ -23,6 +23,11 @@ jobs:
   appimage:
     runs-on: ubuntu-26.04
     timeout-minutes: 60
+    env:
+      # Le compilateur de la CI : `rust-toolchain.toml` dit « stable », et `flake.lock` le
+      # résout. Sans cette version, le paquet prendrait le stable du jour de la release,
+      # que la CI n'a jamais vu. Variable d'environnement : elle prime sur le fichier.
+      RUSTUP_TOOLCHAIN: "1.98.0"
     steps:
       - name: Libérer l'espace disque du runner
         run: |
@@ -40,7 +45,20 @@ jobs:
             build-essential curl file wget xz-utils
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
           components: rustfmt, clippy
+      - name: Toolchain alignée sur flake.lock
+        # Le stable que résout le rust-overlay épinglé par flake.lock doit être celui du paquet.
+        # Après un `nix flake update`, ce pas échoue tant que RUSTUP_TOOLCHAIN n'a pas suivi.
+        run: |
+          set -euo pipefail
+          rev=$(python3 -c 'import json; print(json.load(open("flake.lock"))["nodes"]["rust-overlay"]["locked"]["rev"])')
+          flake=$(curl -fsSL "https://raw.githubusercontent.com/oxalica/rust-overlay/${rev}/manifests/stable/default.nix" \
+            | sed -n 's/^ *latest = "\([0-9.]*\)";$/\1/p')
+          echo "flake.lock : ${flake} ; paquet : ${RUSTUP_TOOLCHAIN}"
+          test -n "$flake"
+          test "$flake" = "$RUSTUP_TOOLCHAIN"
+          rustc --version | grep -q "^rustc ${RUSTUP_TOOLCHAIN} "
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         with:
           prefix-key: fhs-appimage
