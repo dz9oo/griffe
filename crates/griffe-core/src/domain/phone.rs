@@ -115,10 +115,10 @@ mod tests {
     #[test]
     fn a_line_that_is_only_a_number_becomes_a_tel_link() {
         assert_eq!(
-            tel_href("06 70 12 32 60"),
-            Some("tel:+33670123260".to_string())
+            tel_href("06 39 98 12 34"),
+            Some("tel:+33639981234".to_string())
         );
-        assert_eq!(tel_href("0670123260"), Some("tel:+33670123260".to_string()));
+        assert_eq!(tel_href("0639981234"), Some("tel:+33639981234".to_string()));
         assert_eq!(
             tel_href("+1 415 555 0100"),
             Some("tel:+14155550100".to_string())

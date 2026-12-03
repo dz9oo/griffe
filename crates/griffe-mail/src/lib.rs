@@ -496,7 +496,7 @@ mod tests {
 
     #[test]
     fn a_tracked_address_stays_in_the_plain_part_and_in_the_link() {
-        let url = "https://atelier.example/conformite?utm_source=mairie&utm_medium=email&utm_campaign=automne-2026";
+        let url = "https://atelier.example/conformite?utm_source=mairie&utm_medium=email&utm_campaign=valvert-essai";
         let chrome = LetterChrome {
             signature: format!("Ada\n{url}"),
             ..Default::default()

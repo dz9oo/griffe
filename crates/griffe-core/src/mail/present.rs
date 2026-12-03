@@ -440,7 +440,7 @@ mod tests {
     use super::{close_letter, letter_html, link_label, readable_links, without_utm};
     use crate::mail::{LetterChrome, LetterPalette, LetterParts};
 
-    const TRACKED: &str = "https://atelier.example/conformite?utm_source=mairie&utm_medium=email&utm_campaign=automne-2026";
+    const TRACKED: &str = "https://atelier.example/conformite?utm_source=mairie&utm_medium=email&utm_campaign=valvert-essai";
 
     #[test]
     fn a_tracking_address_is_read_without_its_utm_parameters() {
@@ -483,7 +483,7 @@ mod tests {
             body: &body,
             chrome: &chrome,
         });
-        let linked = "https://atelier.example/conformite?utm_source=mairie&amp;utm_medium=email&amp;utm_campaign=automne-2026";
+        let linked = "https://atelier.example/conformite?utm_source=mairie&amp;utm_medium=email&amp;utm_campaign=valvert-essai";
         let label = link_label(TRACKED);
         assert!(html.contains(&format!("href=\"{linked}\"")));
         assert!(html.contains(&format!(">{label}</a>")));
@@ -513,8 +513,8 @@ mod tests {
 Nicolas COLLIER
 Ingénieur logiciel indépendant
 hello@atelier.example
-06 70 12 32 60
-https://atelier.example/conformite?utm_source=mairie&utm_medium=email&utm_campaign=automne-2026";
+06 39 98 12 34
+https://atelier.example/conformite?utm_source=mairie&utm_medium=email&utm_campaign=valvert-essai";
         let closed = close_letter("Bonjour Camille,\n\nLe dossier avance.", signature);
         assert!(closed.ends_with(signature));
         assert_eq!(close_letter(&closed, signature), closed);
@@ -536,9 +536,9 @@ https://atelier.example/conformite?utm_source=mairie&utm_medium=email&utm_campai
         assert_eq!(html.matches("Ingénieur logiciel indépendant").count(), 1);
         assert_eq!(html.matches("atelier.example/conformite").count(), 2);
         assert!(html.contains("href=\"mailto:hello@atelier.example\""));
-        assert!(html.contains("href=\"tel:+33670123260\""));
-        assert!(html.contains(">06 70 12 32 60</a>"));
-        let linked = "https://atelier.example/conformite?utm_source=mairie&amp;utm_medium=email&amp;utm_campaign=automne-2026";
+        assert!(html.contains("href=\"tel:+33639981234\""));
+        assert!(html.contains(">06 39 98 12 34</a>"));
+        let linked = "https://atelier.example/conformite?utm_source=mairie&amp;utm_medium=email&amp;utm_campaign=valvert-essai";
         let label = link_label(TRACKED);
         assert!(html.contains(&format!("href=\"{linked}\"")));
         assert!(html.contains(&format!(">{label}</a>")));
@@ -564,7 +564,7 @@ https://atelier.example/conformite?utm_source=mairie&utm_medium=email&utm_campai
 Nicolas COLLIER
 Ingénieur logiciel indépendant
 hello@atelier.example
-06 70 12 32 60
+06 39 98 12 34
 https://atelier.example";
         let prose = "Bonjour,\n\nLe site de la mairie.";
         for token in ["<signature>", "{{signature}}", "  <signature>  "] {
