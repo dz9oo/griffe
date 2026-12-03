@@ -54,6 +54,8 @@ pub struct MonthlyForecast {
 /// Projette la trésorerie sur les [`FORECAST_WINDOW_MONTHS`] mois à partir de celui de `today`
 /// inclus.
 ///
+/// Règle métier `R-PRV-01` du guide du développeur.
+///
 /// # Panics
 ///
 /// Ne panique jamais en pratique : `today.month()` est toujours un mois `1..=12` valide pour

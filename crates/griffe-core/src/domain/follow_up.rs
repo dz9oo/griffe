@@ -159,6 +159,8 @@ impl CadenceStep {
 
 /// Premier message dès la date déjà posée, puis +3 / +7 / +14 jours ouvrés
 /// (du lundi au vendredi) depuis le dernier geste.
+///
+/// Règle métier `R-REL-01` du guide du développeur.
 pub const PROSPECT_CADENCE: [CadenceStep; 4] = [
     CadenceStep {
         key: "hello",
@@ -191,6 +193,8 @@ pub const PROSPECT_CADENCE: [CadenceStep; 4] = [
 ];
 
 /// J+0 (échéance), J+7, J+15, J+30 — depuis la date d'échéance de la facture.
+///
+/// Règle métier `R-REL-02` du guide du développeur.
 pub const INVOICE_CADENCE: [CadenceStep; 4] = [
     CadenceStep {
         key: "due",
@@ -1197,6 +1201,8 @@ pub fn snooze_date(today: Date, preset: SnoozePreset) -> Date {
 pub struct SnoozeDaysError;
 
 /// Reporte `today` de `days` jours.
+///
+/// Règle métier `R-REL-03` du guide du développeur.
 ///
 /// # Errors
 ///
