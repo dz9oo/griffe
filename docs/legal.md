@@ -8,9 +8,8 @@ Un PR qui change une règle fiscale, un document Cerfa, le FEC ou la liasse
 **sans source primaire** est refusé.
 
 Le détail d’un calcul vit dans le doc-comment du module et dans le test.
-On ne le recopie pas ici. Aucun dossier réel n’entre dans ce dépôt :
-pas de raison sociale, pas de SIREN, pas d’adresse, pas de pièce déposée,
-pas de montant repris d’un exercice réel.
+On ne le recopie pas ici. Aucun dossier réel n’entre dans ce dépôt : la règle et les exemples
+permis sont dans [`AGENTS.md`](../AGENTS.md), « Données d’exemple ».
 
 Le livre et les déclarations, tels que tout utilisateur les voit, sont
 dans [livre.md](./livre.md). Cette page ne reprend pas ce parcours.

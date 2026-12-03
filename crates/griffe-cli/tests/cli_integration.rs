@@ -2236,7 +2236,7 @@ fn client_edit_clear_flags_erase_optional_fields_that_or_current_could_never_era
 #[test]
 fn editing_twice_in_a_row_reads_the_fresh_revision_each_time() {
     // `client edit` fait un lire-modifier-écrire dans la même invocation (jamais de révision
-    // exposée comme argument nu — voir `CLAUDE.md`) : deux éditions successives voient chacune
+    // exposée comme argument nu — voir `AGENTS.md`, « Écriture concurrente ») : deux éditions successives voient chacune
     // la révision la plus fraîche et réussissent toutes les deux. Le chemin de conflit lui-même
     // (deux écritures concurrentes construites sur la même révision) est couvert au niveau du
     // cœur, avec un vrai accès concurrent — voir

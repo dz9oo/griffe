@@ -7,7 +7,7 @@
 //! connexion en mémoire *et* purge la session trousseau (pour que « verrouiller » veuille dire
 //! une seule chose), mais un `griffe lock` tapé dans un terminal pendant que la fenêtre est
 //! ouverte ne referme pas cette fenêtre tant qu'elle n'a pas relu son propre état — limite
-//! acceptée, documentée dans `CLAUDE.md`.
+//! acceptée, documentée dans `docs/architecture.md` (« Exception session »).
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

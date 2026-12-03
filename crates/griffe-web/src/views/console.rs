@@ -74,7 +74,7 @@ pub fn render() -> Markup {
             // écouteur `htmx:afterRequest` délégué sur `#console-form` : `hx-on--after-request`
             // (l'attribut htmx idiomatique pour ce cas) s'appuie sur `new Function`, que la CSP
             // de la fenêtre packagée bloque (`script-src 'self'`, sans `'unsafe-eval'`) — voir
-            // `CLAUDE.md`.
+            // `AGENTS.md`, « Interface Atelier ».
             form class="input-row" id="console-form" hx-post="/console/run" hx-target="#console-log" hx-swap="beforeend" {
                 span class="prompt" { "❯" }
                 input type="text" name="line" placeholder="year checklist 2026 — ou « aide »" autocomplete="off" autofocus;
