@@ -61,7 +61,7 @@ Les échéances vivent dans `crates/griffe-core/src/fiscal.rs`, les démarches d
 
 1. La règle a une source primaire (BOFIP, CGI, Code de commerce, notice Cerfa), citée dans le doc-comment. Sans source, elle n’entre pas. Le détail est dans `docs/legal.md`.
 2. Une échéance nouvelle est une variante de `FiscalDeadlineKind`. Sa chaîne `as_str` est écrite dans la table `duty_filings` quand l’utilisateur note un dépôt : elle ne se renomme plus. `parse` accepte aussi la forme à tirets.
-3. La date se calcule à partir de la clôture d’exercice ou de la période, jamais de la date du jour. Le report au jour ouvré passe par `next_french_business_day_on_or_after` (`crates/griffe-core/src/domain/calendar.rs`).
+3. La date limite se calcule à partir de la clôture d’exercice ou de la période déclarée ; la date du jour ne sert qu’à choisir les prochaines occurrences. Le report au jour ouvré passe par `next_french_business_day_on_or_after` (`crates/griffe-core/src/domain/calendar.rs`).
 4. Un taux qui change dans le temps se choisit sur la date du fait, pas sur la date du jour, et l’ancien taux reste pour les faits anciens. Modèle : `dividend_social_charges_bps(paid_on)` dans `fiscal.rs`.
 5. Le compilateur signale chaque `match` à compléter. Les mots de la fenêtre sont dans `crates/griffe-web/src/views/copy.rs`, sans sigle dans la lettre du matin.
 6. Le test pose la date ou le montant attendu à la main, avec sa source, avant l’assertion.
