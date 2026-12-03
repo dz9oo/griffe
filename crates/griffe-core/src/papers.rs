@@ -1250,7 +1250,7 @@ mod tests {
                 &SetCompanyProfile {
                     name: "Argon Digital".into(),
                     legal_form: "SASU".into(),
-                    siren: Siren::parse("552100554").unwrap(),
+                    siren: Siren::parse("559999008").unwrap(),
                     vat_number: None,
                     address: Address {
                         street: "12 rue de la Paix".into(),
@@ -1439,7 +1439,7 @@ mod tests {
                 &SetCompanyProfile {
                     name: "Argon Digital".into(),
                     legal_form: "SASU".into(),
-                    siren: Siren::parse("552100554").unwrap(),
+                    siren: Siren::parse("559999008").unwrap(),
                     vat_number: None,
                     address: Address {
                         street: "12 rue de la Paix".into(),
@@ -1488,7 +1488,7 @@ mod tests {
                 spec(
                     PaperKind::Fec,
                     PaperOrigin::Issued,
-                    "552100554FEC20261231.txt",
+                    "559999008FEC20261231.txt",
                     Some(2026),
                     None,
                 ),
@@ -1596,7 +1596,7 @@ mod tests {
         );
         assert!(
             pack.iter().any(|i| {
-                i.kind == PaperKind::Fec && i.relative_path == "fec/552100554FEC20261231.txt"
+                i.kind == PaperKind::Fec && i.relative_path == "fec/559999008FEC20261231.txt"
             }),
             "{pack:?}"
         );

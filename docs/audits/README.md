@@ -1,5 +1,9 @@
 # Audits
 
+Ces dossiers sont des archives datées : on ne les réécrit pas. Ils citent parfois
+`CLAUDE.md`, un fichier de travail de l’époque, retiré depuis. La référence pour un agent
+est [`AGENTS.md`](../../AGENTS.md).
+
 Chaque dossier est daté et contient le brief donné aux relecteurs, leurs rapports bruts, la
 synthèse consolidée (`synthese.html`, lisible dans un navigateur) et, le cas échéant, le plan de
 travail qui en découle.

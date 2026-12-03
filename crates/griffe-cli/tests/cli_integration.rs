@@ -1137,7 +1137,7 @@ fn estimation_set_sums_the_lines_and_a_new_series_keeps_its_words() {
         "{commerces_hello}"
     );
 
-    let client_id = create_client(&db, "Mairie de Lewarde");
+    let client_id = create_client(&db, "Mairie de Valbrune");
     let created = json_result(
         &unlocked(&db)
             .args([
@@ -1300,7 +1300,7 @@ fn society_vat_credit_seeds_the_next_ca3() {
             "--legal-form",
             "SASU",
             "--siren",
-            "552100554",
+            "559999008",
             "--street",
             "18 rue des Ateliers",
             "--postal-code",
@@ -1395,7 +1395,7 @@ fn society_vat_refund_on_december_clears_january() {
             "--legal-form",
             "SASU",
             "--siren",
-            "552100554",
+            "559999008",
             "--street",
             "18 rue des Ateliers",
             "--postal-code",
@@ -1515,7 +1515,7 @@ fn society_vat_reversal_drops_the_carried_credit() {
             "--legal-form",
             "SASU",
             "--siren",
-            "552100554",
+            "559999008",
             "--street",
             "18 rue des Ateliers",
             "--postal-code",
@@ -1637,7 +1637,7 @@ fn society_liquidate_writes_the_month_vat_once() {
             "--legal-form",
             "SASU",
             "--siren",
-            "552100554",
+            "559999008",
             "--street",
             "18 rue des Ateliers",
             "--postal-code",
@@ -2142,7 +2142,7 @@ fn client_edit_changes_only_the_fields_provided_and_bumps_the_revision() {
     let id = create_client(&db, "Kappa Software");
 
     unlocked(&db)
-        .args(["client", "edit", &id, "--siren", "552100554"])
+        .args(["client", "edit", &id, "--siren", "559999008"])
         .assert()
         .success();
 
@@ -2158,7 +2158,7 @@ fn client_edit_changes_only_the_fields_provided_and_bumps_the_revision() {
         client["name"], "Kappa Software",
         "nom conservé, non fourni à `edit`"
     );
-    assert_eq!(client["siren"], "552100554");
+    assert_eq!(client["siren"], "559999008");
     assert_eq!(client["revision"], 2);
 }
 
@@ -2178,9 +2178,9 @@ fn client_edit_clear_flags_erase_optional_fields_that_or_current_could_never_era
             "edit",
             &id,
             "--siren",
-            "552100554",
+            "559999008",
             "--vat-number",
-            "FR96552100554",
+            "FR07559999008",
             "--street",
             "1 rue Haute",
             "--postal-code",
@@ -2199,7 +2199,7 @@ fn client_edit_clear_flags_erase_optional_fields_that_or_current_could_never_era
             "edit",
             &id,
             "--siren",
-            "552100554",
+            "559999008",
             "--clear-siren",
         ])
         .assert()
@@ -2236,7 +2236,7 @@ fn client_edit_clear_flags_erase_optional_fields_that_or_current_could_never_era
 #[test]
 fn editing_twice_in_a_row_reads_the_fresh_revision_each_time() {
     // `client edit` fait un lire-modifier-écrire dans la même invocation (jamais de révision
-    // exposée comme argument nu — voir `CLAUDE.md`) : deux éditions successives voient chacune
+    // exposée comme argument nu — voir `AGENTS.md`, « Écriture concurrente ») : deux éditions successives voient chacune
     // la révision la plus fraîche et réussissent toutes les deux. Le chemin de conflit lui-même
     // (deux écritures concurrentes construites sur la même révision) est couvert au niveau du
     // cœur, avec un vrai accès concurrent — voir
@@ -2541,7 +2541,7 @@ fn set_company_profile(db: &Path) {
             "--legal-form",
             "SASU",
             "--siren",
-            "552100554",
+            "559999008",
             "--street",
             "12 rue de la Paix",
             "--postal-code",
@@ -2574,7 +2574,7 @@ fn company_show_reports_the_derived_vat_filing_rule() {
     let shown = json_result(&out);
     // Les champs du profil restent au premier niveau : le contrat n'est qu'enrichi.
     assert_eq!(shown["name"], "Argon Digital");
-    assert_eq!(shown["siren"], "552100554");
+    assert_eq!(shown["siren"], "559999008");
     // SASU parisienne au SIREN 55… : le 23 du mois ; régime non renseigné → mensuel supposé.
     assert_eq!(shown["vat_filing"]["rule"]["day"], 23);
     assert_eq!(shown["vat_filing"]["scheme"], "ca3_monthly");
@@ -2641,8 +2641,8 @@ fn fec_export_writes_the_regulatory_file_for_the_exercise() {
         .arg(&dir)
         .assert()
         .success()
-        .stdout(predicate::str::contains("552100554FEC20261231.txt"));
-    let content = std::fs::read_to_string(dir.join("552100554FEC20261231.txt")).unwrap();
+        .stdout(predicate::str::contains("559999008FEC20261231.txt"));
+    let content = std::fs::read_to_string(dir.join("559999008FEC20261231.txt")).unwrap();
     let mut records = content.lines();
     assert_eq!(
         records.next().unwrap(),
@@ -2685,7 +2685,7 @@ fn fec_export_writes_the_regulatory_file_for_the_exercise() {
         .clone();
     let shown = json_result(&out);
     assert_eq!(shown["path"], file.to_str().unwrap());
-    assert_eq!(shown["summary"]["file_name"], "552100554FEC20261231.txt");
+    assert_eq!(shown["summary"]["file_name"], "559999008FEC20261231.txt");
     assert_eq!(shown["summary"]["entries"], 2);
     assert_eq!(shown["summary"]["lines"], 5);
     assert_eq!(shown["summary"]["total_debit_cents"], 270_000);
@@ -2700,7 +2700,7 @@ fn fec_export_writes_the_regulatory_file_for_the_exercise() {
         .success()
         .stdout(predicate::str::contains("structure conforme"))
         .stdout(predicate::str::contains("régularité"));
-    let regulatory = dir.join("552100554FEC20261231.txt");
+    let regulatory = dir.join("559999008FEC20261231.txt");
     let checked = capturing()
         .args(["--json", "fec", "check"])
         .arg(&regulatory)
@@ -2826,7 +2826,7 @@ fn year_lifecycle_close_amend_approve_then_immutable() {
         .success();
     let liasse: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&liasse_path).unwrap()).unwrap();
-    assert_eq!(liasse["siren"], "552100554");
+    assert_eq!(liasse["siren"], "559999008");
     assert!(
         liasse["entries"]
             .as_array()
@@ -3881,7 +3881,7 @@ fn year_opening_balance_set_show_then_chains_into_the_first_close() {
         .arg(&out_dir)
         .assert()
         .success();
-    let fec = std::fs::read_to_string(out_dir.join("552100554FEC20261231.txt")).unwrap();
+    let fec = std::fs::read_to_string(out_dir.join("559999008FEC20261231.txt")).unwrap();
     assert!(
         fec.contains("AN|À-nouveaux|1|20260101|101000|Capital social|"),
         "{fec}"
@@ -4453,7 +4453,7 @@ fn setup_status_lists_what_is_missing_then_goes_green() {
             "--legal-form",
             "SASU",
             "--siren",
-            "552100554",
+            "559999008",
             "--street",
             "12 rue de la Paix",
             "--postal-code",
@@ -4627,7 +4627,7 @@ fn a_cabinet_balance_is_imported_as_the_opening_balance_without_typing_a_line() 
             "--legal-form",
             "SASU",
             "--siren",
-            "889112348",
+            "886019181",
             "--street",
             "3 allée des Tanneurs",
             "--postal-code",
@@ -5136,8 +5136,8 @@ fn valvert_document(montant: &str) -> serde_json::Value {
             },
             "courriel": "mairie@valvert.example",
             "telephone": "0327444444",
-            "siren": "552100554",
-            "tva": "FR96552100554",
+            "siren": "559999008",
+            "tva": "FR07559999008",
             "travaux": "Le site n'est pas conforme.",
             "contact": {
                 "prenom": "Camille",

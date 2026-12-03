@@ -319,7 +319,7 @@ mod tests {
         CompanyProfile {
             name: "Argon Digital".to_string(),
             legal_form: "SASU".to_string(),
-            siren: Siren::parse("552100554").unwrap(),
+            siren: Siren::parse("559999008").unwrap(),
             vat_number: None,
             address: Address {
                 street: "12 rue de la Paix".to_string(),
@@ -524,7 +524,7 @@ mod tests {
             None,
         )
         .unwrap();
-        assert_eq!(fec.file_name(), "552100554FEC20261231.txt");
+        assert_eq!(fec.file_name(), "559999008FEC20261231.txt");
         assert!(fec.entries.iter().all(FecEntry::is_balanced));
         assert_eq!(fec.total_debit(), fec.total_credit());
 
@@ -946,7 +946,7 @@ mod tests {
         let fec = build_fec(store.connection(), 2026).unwrap();
         assert_eq!(fec.exercise.start(), date(2025, TimeMonth::July, 1));
         assert_eq!(fec.exercise.end(), date(2026, TimeMonth::June, 30));
-        assert_eq!(fec.file_name(), "552100554FEC20260630.txt");
+        assert_eq!(fec.file_name(), "559999008FEC20260630.txt");
         let labels: Vec<&str> = fec.entries.iter().map(|e| e.label.as_str()).collect();
         // Train et « Après clôture » ne sont pas payés : ils n'entrent pas.
         // L'extourne de l'encaissement est datée du 1er octobre 2025, avant le règlement.

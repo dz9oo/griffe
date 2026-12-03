@@ -1621,12 +1621,12 @@ mod tests {
 
     #[test]
     fn login_tries_the_remembered_name_then_the_local_part() {
-        let names = login_names(Some("ada"), "ada@icloud.com");
-        assert_eq!(names, ["ada", "ada@icloud.com"]);
-        let fresh = login_names(None, "ada@icloud.com");
-        assert_eq!(fresh, ["ada", "ada@icloud.com"]);
-        let full = login_names(Some("ada@icloud.com"), "ada@icloud.com");
-        assert_eq!(full, ["ada@icloud.com", "ada"]);
+        let names = login_names(Some("ada"), "ada@icloud.test");
+        assert_eq!(names, ["ada", "ada@icloud.test"]);
+        let fresh = login_names(None, "ada@icloud.test");
+        assert_eq!(fresh, ["ada", "ada@icloud.test"]);
+        let full = login_names(Some("ada@icloud.test"), "ada@icloud.test");
+        assert_eq!(full, ["ada@icloud.test", "ada"]);
     }
 
     #[test]

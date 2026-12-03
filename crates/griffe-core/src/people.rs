@@ -2454,8 +2454,8 @@ mod tests {
     fn the_same_respondent_keeps_two_fiches_under_qui() {
         let mut store = test_store("two-mairies");
         for (qui, piste) in [
-            ("Mairie de Hornaing", "site"),
-            ("Mairie de Somain", "accessibilité"),
+            ("Mairie de Valvert", "site"),
+            ("Mairie de Valbrune", "accessibilité"),
         ] {
             applied(
                 Executor::new(&mut store)
@@ -2463,8 +2463,8 @@ mod tests {
                         &CreateProspect {
                             prospect_name: qui.into(),
                             address: None,
-                            representative: Some("Frédéric DELANNOY".into()),
-                            email: Some("mairie@exemple.fr".into()),
+                            representative: Some("Frédéric MARVAL".into()),
+                            email: Some("mairie@exemple.test".into()),
                             phone: None,
                             name: piste.into(),
                             amount: Money::ZERO,
@@ -2484,20 +2484,20 @@ mod tests {
             .iter()
             .map(|row| row.name.as_str())
             .collect();
-        assert!(names.contains(&"Mairie de Hornaing"), "{names:?}");
-        assert!(names.contains(&"Mairie de Somain"), "{names:?}");
-        assert!(!names.contains(&"Frédéric DELANNOY"), "{names:?}");
+        assert!(names.contains(&"Mairie de Valvert"), "{names:?}");
+        assert!(names.contains(&"Mairie de Valbrune"), "{names:?}");
+        assert!(!names.contains(&"Frédéric MARVAL"), "{names:?}");
 
-        let hornaing = person(store.connection(), "Mairie de Hornaing", today()).unwrap();
-        assert_eq!(hornaing.name, "Mairie de Hornaing");
-        assert_eq!(hornaing.contact_name.as_deref(), Some("Frédéric DELANNOY"));
-        let somain = person(store.connection(), "Mairie de Somain", today()).unwrap();
-        assert_eq!(somain.name, "Mairie de Somain");
+        let valvert = person(store.connection(), "Mairie de Valvert", today()).unwrap();
+        assert_eq!(valvert.name, "Mairie de Valvert");
+        assert_eq!(valvert.contact_name.as_deref(), Some("Frédéric MARVAL"));
+        let valbrune = person(store.connection(), "Mairie de Valbrune", today()).unwrap();
+        assert_eq!(valbrune.name, "Mairie de Valbrune");
 
-        let err = person(store.connection(), "Frédéric DELANNOY", today()).unwrap_err();
+        let err = person(store.connection(), "Frédéric MARVAL", today()).unwrap_err();
         let msg = err.to_string();
-        assert!(msg.contains("Mairie de Hornaing"), "{msg}");
-        assert!(msg.contains("Mairie de Somain"), "{msg}");
+        assert!(msg.contains("Mairie de Valvert"), "{msg}");
+        assert!(msg.contains("Mairie de Valbrune"), "{msg}");
         assert!(msg.contains("plusieurs fiches"), "{msg}");
     }
 

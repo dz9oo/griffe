@@ -6,7 +6,7 @@
 //! structurellement tout prompt TTY sur ce chemin, et la CLI refuse elle-même `init`/`unlock`/
 //! `lock`/`passphrase change`/`backup restore` (la session de la fenêtre et celle du trousseau OS
 //! ne sont pas le même objet, et un ré-chiffrement complet du coffre est un geste qui mérite un
-//! vrai terminal, fenêtre fermée — voir `CLAUDE.md`).
+//! vrai terminal, fenêtre fermée — voir `AGENTS.md`, « Exception de session »).
 
 use axum::Form;
 use axum::extract::State;

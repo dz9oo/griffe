@@ -74,7 +74,7 @@ use predicates::prelude::*;
 mod common;
 use common::{create_client, json_result, provision, temp_db, unlocked};
 
-const SIREN: &str = "901265322";
+const SIREN: &str = "909999161";
 
 fn set_profile(db: &Path) {
     unlocked(db)
@@ -88,7 +88,7 @@ fn set_profile(db: &Path) {
             "--siren",
             SIREN,
             "--vat-number",
-            "FR33901265322",
+            "FR07909999161",
             "--street",
             "8 rue des Capucins",
             "--postal-code",

@@ -864,7 +864,7 @@ This is the mail system.\n\
 --bound\n\
 Content-Type: message/delivery-status\n\
 \n\
-Final-Recipient: rfc822; contact@atelier-du-mail.fr\n\
+Final-Recipient: rfc822; contact@atelier-du-mail.test\n\
 Action: failed\n\
 Status: 5.1.1\n\
 \n\
@@ -892,7 +892,7 @@ La lettre.\n\
             },
             FicheAddress {
                 client_id: "fiche-atelier".into(),
-                address: "contact@atelier-du-mail.fr".into(),
+                address: "contact@atelier-du-mail.test".into(),
             },
         ]
     }
@@ -914,8 +914,8 @@ Subject: Re: Bonjour\n\
 Texte\n";
         let other = "\
 From: Ada <ada@client.test>\n\
-To: Nicolas <nicolas@icloud.com>\n\
-Delivered-To: nicolas@icloud.com\n\
+To: Nicolas <nicolas@icloud.test>\n\
+Delivered-To: nicolas@icloud.test\n\
 Subject: Perso\n\
 \n\
 Texte\n";
@@ -928,7 +928,7 @@ Subject: Liste\n\
 Texte\n";
         let both = "\
 From: Ada <ada@client.test>\n\
-To: nicolas@icloud.com, nicolas@domaine.test\n\
+To: nicolas@icloud.test, nicolas@domaine.test\n\
 Subject: Les deux\n\
 \n\
 Texte\n";
@@ -1029,7 +1029,7 @@ Caf=C3=A9\n";
         assert_eq!(
             certain.notice,
             Some(Notice::Certain {
-                address: "contact@atelier-du-mail.fr".into(),
+                address: "contact@atelier-du-mail.test".into(),
             })
         );
         assert!(certain.referenced.iter().any(|id| id == "abc@griffe.local"));

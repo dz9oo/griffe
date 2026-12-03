@@ -4,7 +4,7 @@
 //! un appel d'outil émis par l'agent lui-même d'une confirmation humaine réelle — un agent
 //! pouvait donc proposer une action sensible (`invoice.emit`…) *et* la confirmer dans le même
 //! tour, ce qui annulait entièrement le rail de confirmation que `requires_confirmation()` est
-//! censé garantir (voir `CLAUDE.md`). `pending.list` reste : l'agent peut voir ce qu'il attend,
+//! censé garantir (voir `AGENTS.md`, « Confirmation humaine »). `pending.list` reste : l'agent peut voir ce qu'il attend,
 //! mais la confirmation elle-même se fait au terminal (`griffe confirm <id>`) ou dans la
 //! fenêtre — un vrai geste humain, hors du canal que l'agent contrôle.
 

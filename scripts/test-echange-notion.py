@@ -7,6 +7,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -18,17 +19,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import echange_notion as notion
 
 FIXTURES = Path(__file__).resolve().parent / "testdata" / "echange"
+# Identifiants fictifs : les vrais se lisent dans ~/.config/griffe/notion-bases.json.
+EXEMPLE_BASES = Path(__file__).resolve().with_name("notion-bases.example.json")
+BASES = notion.lire_bases(EXEMPLE_BASES)
 JETON = "jeton-secret-valvert"
 PISTE = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
 FICHE = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"
 JOUR = "2026-10-28"
 
 
-def lancer(argv, transport):
+def lancer(argv, transport, bases: Path | None = EXEMPLE_BASES):
+    argv = list(argv)
+    if bases is not None:
+        argv += ["--bases", str(bases)]
     sortie = io.StringIO()
     erreur = io.StringIO()
     with contextlib.redirect_stdout(sortie), contextlib.redirect_stderr(erreur):
-        code = notion.commande(list(argv), transport)
+        code = notion.commande(argv, transport)
     return code, sortie.getvalue(), erreur.getvalue()
 
 
@@ -185,7 +192,7 @@ class SansReseau(unittest.TestCase):
             posts = [chemin for methode, chemin in methodes if methode == "POST"]
             self.assertEqual(
                 [chemin.split("/")[3] for chemin in posts],
-                [notion.OPPORTUNITES, notion.ORGANISATIONS, notion.CONTACTS, notion.LIGNES, notion.SERIES],
+                [BASES.opportunites, BASES.organisations, BASES.contacts, BASES.lignes, BASES.series],
             )
             self.assertEqual(
                 transport.journal[0][2]["filter"],
@@ -215,7 +222,7 @@ class SansReseau(unittest.TestCase):
             sortie = dossier / "echange.json"
             sortie.write_text('{"version": 1, "dossiers": [{"qui": "ancien"}]}\n', encoding="utf-8")
             transport = Memoire()
-            transport.sources[notion.OPPORTUNITES] = []
+            transport.sources[BASES.opportunites] = []
             code, out, err = lancer(
                 ["lire", "--jeton", str(jeton), "--sortie", str(sortie), "--aujourdhui", JOUR],
                 transport,
@@ -416,7 +423,7 @@ class SansReseau(unittest.TestCase):
         org = "13131313-1313-4131-8131-131313131313"
         transport = Memoire()
         transport.sources = {
-            notion.OPPORTUNITES: [page(opp, {
+            BASES.opportunites: [page(opp, {
                 "Name": titre("Tronquée"),
                 "Quoi": riche("Deux lignes"),
                 "Statut": {"type": "status", "status": {"name": "À qualifier"}},
@@ -429,13 +436,13 @@ class SansReseau(unittest.TestCase):
                     "relation": [{"id": premiere}],
                 },
             })],
-            notion.ORGANISATIONS: [page(org, {"Qui": riche("Atelier tronqué")})],
-            notion.CONTACTS: [],
-            notion.LIGNES: [
+            BASES.organisations: [page(org, {"Qui": riche("Atelier tronqué")})],
+            BASES.contacts: [],
+            BASES.lignes: [
                 page(premiere, {"Mission": riche("Une"), "Montant HT": {"type": "number", "number": 10}}),
                 page(seconde, {"Mission": riche("Deux"), "Montant HT": {"type": "number", "number": 20}}),
             ],
-            notion.SERIES: [],
+            BASES.series: [],
         }
         transport.enfants = {opp: [titre2("Travaux"), paragraphe("Fait.")]}
         transport.proprietes[(opp, "Lx")] = [premiere, seconde]
@@ -474,7 +481,7 @@ class SansReseau(unittest.TestCase):
         transport = Curseur()
         pages = notion.interroger(
             transport,
-            notion.OPPORTUNITES,
+            BASES.opportunites,
             {"filter": {"property": "Griffe", "select": {"equals": "À importer"}}},
         )
         self.assertEqual([ligne["id"] for ligne in pages], ["a", "b"])
@@ -665,15 +672,15 @@ class SansReseau(unittest.TestCase):
             series = dossier / "phrases.json"
             series.write_text(json.dumps(catalogue), encoding="utf-8")
             transport = Memoire()
-            transport.enfants[notion.PHRASES] = preambule + blocs_notion(rendus, "deja")
+            transport.enfants[BASES.phrases] = preambule + blocs_notion(rendus, "deja")
             code, out, err = lancer(["phrases", "--jeton", str(jeton), "--series", str(series)], transport)
             self.assertEqual(code, 0, err)
             self.assertEqual(out, "phrases inchangées\n")
             self.assertEqual([methode for methode, _chemin, _corps in transport.journal], ["GET"])
-            self.assertEqual([bloc["id"] for bloc in transport.enfants[notion.PHRASES][:3]], ["pre-1", "pre-2", "pre-3"])
+            self.assertEqual([bloc["id"] for bloc in transport.enfants[BASES.phrases][:3]], ["pre-1", "pre-2", "pre-3"])
 
             transport = Memoire()
-            transport.enfants[notion.PHRASES] = preambule + [
+            transport.enfants[BASES.phrases] = preambule + [
                 {"object": "block", "id": "ancien", "type": "paragraph", "paragraph": {"rich_text": [{"plain_text": "périmé"}]}},
             ]
             code, out, err = lancer(["phrases", "--jeton", str(jeton), "--series", str(series)], transport)
@@ -685,7 +692,7 @@ class SansReseau(unittest.TestCase):
             self.assertEqual(len(ajouts), 1)
             self.assertEqual(notion.empreinte_blocs(ajouts[0]["children"]), notion.empreinte_blocs(rendus))
             self.assertNotIn(JETON, json.dumps(ajouts))
-            self.assertEqual([bloc["id"] for bloc in transport.enfants[notion.PHRASES][:3]], ["pre-1", "pre-2", "pre-3"])
+            self.assertEqual([bloc["id"] for bloc in transport.enfants[BASES.phrases][:3]], ["pre-1", "pre-2", "pre-3"])
             deja = len(transport.journal)
             code, out, err = lancer(["phrases", "--jeton", str(jeton), "--series", str(series)], transport)
             self.assertEqual(code, 0, err)
@@ -713,7 +720,7 @@ class SansReseau(unittest.TestCase):
             series = dossier / "phrases.json"
             series.write_text(json.dumps(catalogue), encoding="utf-8")
             transport = Memoire()
-            transport.enfants[notion.PHRASES] = [
+            transport.enfants[BASES.phrases] = [
                 {"id": f"pre-{indice}", "type": "paragraph", "paragraph": {"rich_text": [{"plain_text": "fixe"}]}}
                 for indice in range(3)
             ]
@@ -722,7 +729,7 @@ class SansReseau(unittest.TestCase):
             self.assertEqual(out, "phrases réécrites\n")
             paquets = [corps["children"] for methode, _chemin, corps in transport.journal if methode == "PATCH"]
             self.assertEqual([len(paquet) for paquet in paquets], [100, 1])
-            self.assertEqual([bloc["id"] for bloc in transport.enfants[notion.PHRASES][:3]], ["pre-0", "pre-1", "pre-2"])
+            self.assertEqual([bloc["id"] for bloc in transport.enfants[BASES.phrases][:3]], ["pre-0", "pre-1", "pre-2"])
 
     def test_rich_text_decoupe_a_deux_mille(self):
         morceaux = notion.rich_text("a" * 4500)
@@ -754,14 +761,59 @@ class SansReseau(unittest.TestCase):
         source = Path(__file__).resolve().with_name("echange_notion.py").read_text(encoding="utf-8")
         for mot in ("subprocess", "sqlite", "vault.db", "passphrase", "FREEFLOW_PASSPHRASE", "1b2dfa86", "os.system", "Popen"):
             self.assertNotIn(mot, source, mot)
-        self.assertEqual(notion.OPPORTUNITES, "93a1d787-40e5-4ea9-a6fe-4eb3e5132706")
-        self.assertEqual(notion.ORGANISATIONS, "61995cfa-952f-4006-9248-b35a456779a3")
-        self.assertEqual(notion.CONTACTS, "414faeaf-4028-4d9a-935d-4fea1052cfed")
-        self.assertEqual(notion.LIGNES, "f6f78908-a88b-4642-a6e8-1c28fa7625f7")
-        self.assertEqual(notion.SERIES, "a973606b-0097-401b-bdf1-94b417ea04fc")
-        self.assertEqual(notion.PHRASES, "3fb47a5c-6016-8178-849a-dd7b42c8be4e")
+        self.assertIsNone(re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", source))
         self.assertEqual(notion.SELECT_FILE, "À importer")
         self.assertEqual(notion.VERSION_NOTION, "2025-09-03")
+
+    def test_bases_absentes_arretent_avant_notion(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            dossier = Path(dossier)
+            jeton = ecrire_jeton(dossier)
+            sortie = dossier / "echange.json"
+            transport = Memoire()
+            code, out, err = lancer(
+                ["lire", "--jeton", str(jeton), "--sortie", str(sortie), "--aujourdhui", JOUR],
+                transport,
+                bases=dossier / "notion-bases.json",
+            )
+            self.assertEqual(code, 1)
+            self.assertEqual(out, "")
+            self.assertIn("bases Notion introuvables", err)
+            self.assertEqual(transport.journal, [])
+            self.assertEqual(list(dossier.iterdir()), [jeton])
+
+    def test_bases_incompletes_ou_mal_formees_sont_refusees(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            dossier = Path(dossier)
+            jeton = ecrire_jeton(dossier)
+            chemin = dossier / "notion-bases.json"
+            cas = (
+                ("pas du json", "bases Notion illisibles"),
+                ("[]", "bases Notion illisibles"),
+                (json.dumps({cle: getattr(BASES, cle) for cle in notion.CLES_BASES[:-1]}), "phrases"),
+                (json.dumps({**{cle: getattr(BASES, cle) for cle in notion.CLES_BASES}, "lignes": "lignes"}), "lignes"),
+            )
+            for texte, attendu in cas:
+                chemin.write_text(texte, encoding="utf-8")
+                transport = Memoire()
+                code, _out, err = lancer(["lire", "--jeton", str(jeton), "--aujourdhui", JOUR], transport, bases=chemin)
+                self.assertEqual(code, 1, texte)
+                self.assertIn(attendu, err, texte)
+                self.assertEqual(transport.journal, [], texte)
+
+    def test_bases_a_cote_du_jeton(self):
+        ancien = os.environ.get("XDG_CONFIG_HOME")
+        try:
+            os.environ["XDG_CONFIG_HOME"] = "/tmp/config-fictive"
+            self.assertEqual(notion.chemin_jeton(), Path("/tmp/config-fictive/griffe/notion-jeton"))
+            self.assertEqual(notion.chemin_bases(), Path("/tmp/config-fictive/griffe/notion-bases.json"))
+        finally:
+            if ancien is None:
+                os.environ.pop("XDG_CONFIG_HOME", None)
+            else:
+                os.environ["XDG_CONFIG_HOME"] = ancien
+        self.assertEqual(BASES.opportunites, "b0000000-0000-4000-8000-000000000001")
+        self.assertEqual(BASES.phrases, "b0000000-0000-4000-8000-000000000006")
 
 
 def blocs_notion(rendus, prefixe):

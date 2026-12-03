@@ -1005,7 +1005,7 @@ mod tests {
         let cmd = SetCompanyProfile {
             name: "Argon Digital".to_string(),
             legal_form: "SASU".to_string(),
-            siren: Siren::parse("552100554").unwrap(),
+            siren: Siren::parse("559999008").unwrap(),
             vat_number: None,
             address: Address {
                 street: "12 rue de la Paix".to_string(),
@@ -2193,7 +2193,7 @@ mod tests {
         let with_gross = SetCompanyProfile {
             name: "Argon Digital".to_string(),
             legal_form: "SASU".to_string(),
-            siren: Siren::parse("552100554").unwrap(),
+            siren: Siren::parse("559999008").unwrap(),
             vat_number: None,
             address: Address {
                 street: "12 rue de la Paix".to_string(),

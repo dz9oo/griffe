@@ -450,7 +450,7 @@ fn check_file_name(name: &str, findings: &mut Vec<FecFinding>) {
     if !valid {
         findings.push(file_error(format!(
             "nom de fichier incorrect ({name}) — attendu SIREN(9)FEC + AAAAMMJJ, ex. \
-             552100554FEC20261231.txt"
+             559999008FEC20261231.txt"
         )));
     }
 }
@@ -669,7 +669,7 @@ mod tests {
 
     #[test]
     fn a_minimal_balanced_file_is_conformant() {
-        let check = check_fec(valid_body().as_bytes(), Some("552100554FEC20261231.txt"));
+        let check = check_fec(valid_body().as_bytes(), Some("559999008FEC20261231.txt"));
         assert!(check.is_conformant(), "{:?}", check.findings);
         assert_eq!(check.lines, 2);
         assert_eq!(check.total_debit_cents, 10_000);
@@ -827,7 +827,7 @@ mod tests {
         CompanyProfile {
             name: "Argon Digital".to_string(),
             legal_form: "SASU".to_string(),
-            siren: Siren::parse("552100554").unwrap(),
+            siren: Siren::parse("559999008").unwrap(),
             vat_number: None,
             address: Address {
                 street: "12 rue de la Paix".to_string(),
@@ -918,7 +918,7 @@ mod tests {
         .unwrap();
         let check = fec.check();
         assert!(check.is_conformant(), "{:?}", check.findings);
-        assert_eq!(check.file_name.as_deref(), Some("552100554FEC20261231.txt"));
+        assert_eq!(check.file_name.as_deref(), Some("559999008FEC20261231.txt"));
         assert_eq!(check.total_debit_cents, check.total_credit_cents);
         assert_eq!(check.warning_count, 0, "{:?}", check.findings);
     }

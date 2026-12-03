@@ -7,7 +7,7 @@ Aucune modification du dépôt.
 
 Jeu de données rejoué (toutes les valeurs attendues ont été posées à la main avant vérification) :
 
-- Profil : Nova Dev, SASU, SIREN 889112348 (Luhn OK), TVA FR16889112348, Nantes (44), capital
+- Profil : Nova Dev, SASU, SIREN 886019181 (Luhn OK), TVA FR20886019181, Nantes (44), capital
   1 000 €, clôture 30/09, **réel simplifié de TVA**, président non rémunéré.
 - Bilan d'ouverture au 01/10/2025 « remis par le cabinet » (8 comptes) : 101000 C 1 000 ; 106100
   C 100 (réserve légale déjà au plafond) ; 110000 C 6 350 ; 401000 C 600 (facture du cabinet de
@@ -195,7 +195,7 @@ en 2027) et une clôture acceptée avant la fin de l'exercice.
 - **Où** : `freeflow-core/src/ledger.rs:552` (`format!("DEP-{}", short_id(expense.id))`, 8
   premiers caractères d'un UUIDv7 = horodatage à la seconde près) et règle « premier libellé
   vu » du compte.
-- **Preuve** (`docs/889112348FEC20260930.txt`) : 8 dépenses distinctes portent la même pièce
+- **Preuve** (`docs/886019181FEC20260930.txt`) : 8 dépenses distinctes portent la même pièce
   `DEP-01A06372`, 7 autres `DEP-01A06371` ; le compte 401000 est libellé « Fournisseurs
   (honoraires cabinet, facture 09/2025) » dans l'écriture AN et « Fournisseurs » ailleurs. Une
   dépense avec justificatif reçoit en `PieceRef` le nom de fichier complet (hash de 64 hex +
@@ -352,7 +352,7 @@ dernier jour) supprimerait la recopie et la plupart des erreurs de saisie.
 
 ```
 freeflow --db $PWD/ec.db --passphrase-file pass.txt init
-… company set-profile --name "Nova Dev" --legal-form SASU --siren 889112348 --vat-number FR16889112348 \
+… company set-profile --name "Nova Dev" --legal-form SASU --siren 886019181 --vat-number FR20886019181 \
     --street "12 rue de la Fosse" --postal-code 44000 --city Nantes --country FR --share-capital 1000 \
     --rcs-city Nantes --fiscal-year-end 30/09 --vat-regime real_simplified
 … year opening set --opens-on 2025-10-01 --source "Bilan au 30/09/2025 - Cabinet Expertise SARL" --lines-file bilan-ouverture.txt

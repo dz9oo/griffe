@@ -1569,16 +1569,16 @@ mod tests {
         let mut store = test_store("mail-fiche-live");
         save_ready(&mut store);
         let client_id = new_client(&mut store, "Atelier Nord");
-        let contact_id = new_contact(&mut store, client_id, "Marie", "marie@exemple.fr");
-        new_contact(&mut store, client_id, "Aaron", "aaron@exemple.fr");
-        arm_fiche(&mut store, client_id, "marie@exemple.fr", "Bonjour");
+        let contact_id = new_contact(&mut store, client_id, "Marie", "marie@exemple.test");
+        new_contact(&mut store, client_id, "Aaron", "aaron@exemple.test");
+        arm_fiche(&mut store, client_id, "marie@exemple.test", "Bonjour");
         Executor::new(&mut store)
             .execute(
                 &UpdateContact {
                     id: contact_id,
                     revision: 1,
                     name: "Aline".into(),
-                    email: Some("aline@exemple.fr".into()),
+                    email: Some("aline@exemple.test".into()),
                     phone: None,
                     role: None,
                     given_name: String::new(),
@@ -1593,7 +1593,7 @@ mod tests {
         let batch = take_due(&mut store, &human(), "fenetre", now, now.date(), true)
             .unwrap()
             .expect("réclamée");
-        assert_eq!(batch.letters[0].message.to_address, "aline@exemple.fr");
+        assert_eq!(batch.letters[0].message.to_address, "aline@exemple.test");
     }
 
     #[test]
@@ -1601,8 +1601,8 @@ mod tests {
         let mut store = test_store("mail-fiche-missing");
         save_ready(&mut store);
         let client_id = new_client(&mut store, "Atelier Sud");
-        let contact_id = new_contact(&mut store, client_id, "Marie", "marie@exemple.fr");
-        let armed = arm_fiche(&mut store, client_id, "marie@exemple.fr", "Bonjour");
+        let contact_id = new_contact(&mut store, client_id, "Marie", "marie@exemple.test");
+        let armed = arm_fiche(&mut store, client_id, "marie@exemple.test", "Bonjour");
         Executor::new(&mut store)
             .execute(
                 &UpdateContact {
@@ -1635,7 +1635,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(status, "failed");
-        assert_eq!(to_address, "marie@exemple.fr");
+        assert_eq!(to_address, "marie@exemple.test");
         assert_eq!(error, MISSING_ADDRESS);
         let refused = Executor::new(&mut store)
             .execute(
@@ -1666,7 +1666,7 @@ mod tests {
                     id: contact_id,
                     revision: 2,
                     name: "Marie".into(),
-                    email: Some("aline@exemple.fr".into()),
+                    email: Some("aline@exemple.test".into()),
                     phone: None,
                     role: None,
                     given_name: String::new(),
@@ -1694,7 +1694,7 @@ mod tests {
                 |row| row.get(0),
             )
             .unwrap();
-        assert_eq!(fresh, "aline@exemple.fr");
+        assert_eq!(fresh, "aline@exemple.test");
     }
 
     #[test]
@@ -1797,8 +1797,8 @@ mod tests {
         let mut store = test_store("mail-fiche-deleted");
         save_ready(&mut store);
         let client_id = new_client(&mut store, "Atelier Ouest");
-        let contact_id = new_contact(&mut store, client_id, "Marie", "marie@exemple.fr");
-        new_contact(&mut store, client_id, "Aaron", "aaron@exemple.fr");
+        let contact_id = new_contact(&mut store, client_id, "Marie", "marie@exemple.test");
+        new_contact(&mut store, client_id, "Aaron", "aaron@exemple.test");
         Executor::new(&mut store)
             .execute(
                 &DeleteContact {
@@ -1808,7 +1808,7 @@ mod tests {
                 &human(),
             )
             .unwrap();
-        arm_fiche(&mut store, client_id, "marie@exemple.fr", "Orpheline");
+        arm_fiche(&mut store, client_id, "marie@exemple.test", "Orpheline");
         let now = OffsetDateTime::now_utc() + Duration::seconds(1);
         assert!(
             take_due(&mut store, &human(), "fenetre", now, now.date(), true)

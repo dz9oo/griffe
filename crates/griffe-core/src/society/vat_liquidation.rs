@@ -328,7 +328,7 @@ mod tests {
                     &SetCompanyProfile {
                         name: "Argon Digital".into(),
                         legal_form: "SASU".into(),
-                        siren: Siren::parse("552100554").unwrap(),
+                        siren: Siren::parse("559999008").unwrap(),
                         vat_number: None,
                         address: Address {
                             street: "12 rue de la Paix".into(),

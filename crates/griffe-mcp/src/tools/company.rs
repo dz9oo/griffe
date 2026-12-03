@@ -40,7 +40,7 @@ pub(crate) struct SetProfileArgs {
     legal_form: String,
     /// SIREN à 9 chiffres.
     siren: String,
-    /// Numéro de TVA intracommunautaire (ex. `FR32552100554`).
+    /// Numéro de TVA intracommunautaire (ex. `FR07559999008`).
     vat_number: Option<String>,
     street: String,
     postal_code: String,
