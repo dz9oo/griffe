@@ -68,6 +68,8 @@ struct Stored {
 /// Pose, extourne ou laisse l'écriture de paiement de `expense_id` selon
 /// l'état actuel du fait (rapprochement, avance de l'associé, immobilisation).
 ///
+/// Règle métier `R-TVA-03` du guide du développeur.
+///
 /// Idempotent : une écriture vivante déjà identique n'est pas réécrite.
 ///
 /// # Errors
