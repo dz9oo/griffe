@@ -289,7 +289,7 @@ mod tests {
         SetCompanyProfile {
             name: "Nova Dev".to_string(),
             legal_form: "SASU".to_string(),
-            siren: Siren::parse("889112348").unwrap(),
+            siren: Siren::parse("886019181").unwrap(),
             vat_number: None,
             address: Address {
                 street: "3 allée des Tanneurs".to_string(),

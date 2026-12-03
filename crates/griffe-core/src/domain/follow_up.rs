@@ -1416,8 +1416,8 @@ mod tests {
 
     #[test]
     fn paragraphs_of_a_letter_keep_a_blank_line_between_them() {
-        let stuck = "Monsieur le Maire,\nHabitant de Lewarde, je vous écris.\n\n- Le site ne publie pas de déclaration.\nhttps://nicolascollier.dev/conformite\nBien cordialement,\n<signature>\n";
-        let aired = "Monsieur le Maire,\n\nHabitant de Lewarde, je vous écris.\n\n- Le site ne publie pas de déclaration.\n\nhttps://nicolascollier.dev/conformite\n\nBien cordialement,\n\n<signature>\n";
+        let stuck = "Monsieur le Maire,\nHabitant de Valvert, je vous écris.\n\n- Le site ne publie pas de déclaration.\nhttps://atelier.test/accessibilite\nBien cordialement,\n<signature>\n";
+        let aired = "Monsieur le Maire,\n\nHabitant de Valvert, je vous écris.\n\n- Le site ne publie pas de déclaration.\n\nhttps://atelier.test/accessibilite\n\nBien cordialement,\n\n<signature>\n";
         assert_eq!(space_paragraphs(stuck), aired);
         assert_eq!(space_paragraphs(aired), aired);
         assert_eq!(space_paragraphs("A\n\n\nB"), "A\n\n\nB");

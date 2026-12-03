@@ -785,12 +785,12 @@ mod tests {
     #[test]
     fn a_second_fiche_cannot_reuse_qui() {
         let mut store = test_store("name-taken");
-        create(&mut store, "Mairie de Hornaing");
+        create(&mut store, "Mairie de Valvert");
 
         let err = Executor::new(&mut store)
             .execute(
                 &CreateClient {
-                    name: "mairie de hornaing".into(),
+                    name: "mairie de valvert".into(),
                     siren: None,
                     vat_number: None,
                     address: None,
@@ -799,18 +799,18 @@ mod tests {
             )
             .unwrap_err();
         assert!(
-            matches!(err, AppError::Domain(ref msg) if msg.contains("Mairie de Hornaing")),
+            matches!(err, AppError::Domain(ref msg) if msg.contains("Mairie de Valvert")),
             "{err}"
         );
         assert_eq!(list_clients(store.connection()).unwrap().len(), 1);
 
-        let id = create(&mut store, "Mairie de Somain");
+        let id = create(&mut store, "Mairie de Valbrune");
         let err = Executor::new(&mut store)
             .execute(
                 &UpdateClient {
                     id,
                     revision: 1,
-                    name: "Mairie de Hornaing".into(),
+                    name: "Mairie de Valvert".into(),
                     siren: None,
                     vat_number: None,
                     address: None,
@@ -825,7 +825,7 @@ mod tests {
             "{err}"
         );
         let kept = client_by_id(store.connection(), id).unwrap().unwrap();
-        assert_eq!(kept.name, "Mairie de Somain");
+        assert_eq!(kept.name, "Mairie de Valbrune");
         assert_eq!(kept.revision, 1);
     }
 
@@ -1082,7 +1082,7 @@ mod tests {
                 &CreateContact {
                     client_id,
                     name: "Marie".into(),
-                    email: Some("marie@exemple.fr".into()),
+                    email: Some("marie@exemple.test".into()),
                     phone: None,
                     role: None,
                     given_name: String::new(),
@@ -1101,7 +1101,7 @@ mod tests {
                 &CreateContact {
                     client_id,
                     name: "Aaron".into(),
-                    email: Some("aaron@exemple.fr".into()),
+                    email: Some("aaron@exemple.test".into()),
                     phone: None,
                     role: None,
                     given_name: String::new(),
@@ -1132,7 +1132,7 @@ mod tests {
                     id: first,
                     revision: 1,
                     name: "Aline".into(),
-                    email: Some("aline@exemple.fr".into()),
+                    email: Some("aline@exemple.test".into()),
                     phone: None,
                     role: None,
                     given_name: String::new(),
@@ -1147,7 +1147,7 @@ mod tests {
             .unwrap()
             .expect("toujours Marie, sous un autre nom");
         assert_eq!(renamed.id, first);
-        assert_eq!(renamed.email.as_deref(), Some("aline@exemple.fr"));
+        assert_eq!(renamed.email.as_deref(), Some("aline@exemple.test"));
 
         Executor::new(&mut store)
             .execute(
@@ -1165,7 +1165,7 @@ mod tests {
         );
         let left = contact_by_id(store.connection(), second).unwrap().unwrap();
         assert!(!left.correspondent);
-        assert_eq!(left.email.as_deref(), Some("aaron@exemple.fr"));
+        assert_eq!(left.email.as_deref(), Some("aaron@exemple.test"));
     }
 
     #[test]

@@ -1074,7 +1074,7 @@ mod tests {
             .execute_batch(
                 "INSERT INTO clients (id, name, created_at, switchboard_email) VALUES
                     ('c1', 'Camille', '2026-09-01T00:00:00Z', 'camille@riviere.test'),
-                    ('c2', 'Atelier', '2026-09-01T00:00:00Z', 'contact@atelier-du-mail.fr');
+                    ('c2', 'Atelier', '2026-09-01T00:00:00Z', 'contact@atelier-du-mail.test');
                  INSERT INTO opportunities (
                     id, client_id, name, stage, amount_cents, probability_percent,
                     next_action_at, created_at
@@ -1085,7 +1085,7 @@ mod tests {
                     ('camille-1@riviere.test', 'c1', 'o1', 'auto'),
                     ('bounce@mx.example', 'c2', 'o2', 'auto');
                  INSERT INTO address_fault (client_id, address, status, message_id) VALUES
-                    ('c2', 'contact@atelier-du-mail.fr', 'failed', 'bounce@mx.example');",
+                    ('c2', 'contact@atelier-du-mail.test', 'failed', 'bounce@mx.example');",
             )
             .unwrap();
     }
@@ -1117,7 +1117,7 @@ mod tests {
                 seen,
                 notice: notice.map(str::to_string),
                 notice_address: (notice == Some("certain"))
-                    .then(|| "contact@atelier-du-mail.fr".into()),
+                    .then(|| "contact@atelier-du-mail.test".into()),
                 folder_role: role.into(),
                 choice_of: None,
                 choice_ids: None,
@@ -1285,7 +1285,7 @@ mod tests {
         assert_eq!(before.lines.len(), 1);
         assert!(before.lines[0].sent);
         assert!(reply_is_held(store.connection(), "o1").unwrap());
-        assert!(address_failed(store.connection(), "c2", "contact@atelier-du-mail.fr").unwrap());
+        assert!(address_failed(store.connection(), "c2", "contact@atelier-du-mail.test").unwrap());
         plant(
             &store,
             1,

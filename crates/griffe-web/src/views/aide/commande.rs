@@ -787,7 +787,7 @@ const SOCIETE: &[Cmd] = &[
     Cmd {
         verb: r#"company set-profile"#,
         said: r#"Pose l'identité qui figure sur les factures. Le numéro doit passer le contrôle. L'exemple ci-dessous est fictif."#,
-        example: r#"griffe company set-profile --name "Atelier Valvert" --legal-form "Société" --siren 999000003 --street "1 place de la Mairie" --postal-code 12345 --city Valvert --country FR"#,
+        example: r#"griffe company set-profile --name "Atelier Valvert" --legal-form "Société" --siren 999999006 --street "1 place de la Mairie" --postal-code 12345 --city Valvert --country FR"#,
     },
     Cmd {
         verb: r#"company show"#,

@@ -131,7 +131,7 @@ Repro : `expense record --transaction <600 €> --label "Honoraires cabinet — 
 
 **M7 — FEC : `PieceRef` identique pour des dépenses différentes.**
 Où : `ledger.rs` (pièce d'une dépense sans justificatif = `DEP-` + 8 premiers hex de l'UUID v7, qui sont un *horodatage*).
-Preuve `docs2/901265322FEC20260930.txt` : cinq dépenses distinctes portent `DEP-01A06378` (toutes créées la même minute). Une dépense avec justificatif porte le nom de fichier complet (`a5321204…-facture-cabinet-dec.pdf`). Le FEC exige une référence de pièce identifiante (art. A. 47 A-1 LPF). Attendu : un numéro de pièce unique par dépense (ou l'UUID complet).
+Preuve `docs2/909999161FEC20260930.txt` : cinq dépenses distinctes portent `DEP-01A06378` (toutes créées la même minute). Une dépense avec justificatif porte le nom de fichier complet (`a5321204…-facture-cabinet-dec.pdf`). Le FEC exige une référence de pièce identifiante (art. A. 47 A-1 LPF). Attendu : un numéro de pièce unique par dépense (ou l'UUID complet).
 
 **M8 — Justificatifs : impossibles à joindre après clôture, et stockés en clair dans un dossier partagé entre coffres.**
 Où : garde « exercice clôturé » sur `UpdateExpense` (`expenses.rs`) ; `freeflow-cli/src/expense.rs:107-134` (`<répertoire du coffre>/receipts/`).

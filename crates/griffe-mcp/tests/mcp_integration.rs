@@ -554,7 +554,7 @@ async fn updating_a_client_by_name_changes_only_the_provided_fields() {
     let updated = call(
         &client,
         "clients.update",
-        json!({"client": "Kappa Software", "siren": "552100554"}),
+        json!({"client": "Kappa Software", "siren": "559999008"}),
     )
     .await;
     assert_eq!(updated.is_error, Some(false));
@@ -565,7 +565,7 @@ async fn updating_a_client_by_name_changes_only_the_provided_fields() {
         body["name"], "Kappa Software",
         "nom conservé, non fourni à clients.update"
     );
-    assert_eq!(body["siren"], "552100554");
+    assert_eq!(body["siren"], "559999008");
     assert_eq!(body["revision"], 2);
 
     client.cancel().await.unwrap();
@@ -1185,7 +1185,7 @@ fn set_company_profile(store: &mut Store) {
     let cmd = griffe_core::company::SetCompanyProfile {
         name: "Argon Digital".to_string(),
         legal_form: "SASU".to_string(),
-        siren: griffe_core::domain::Siren::parse("552100554").unwrap(),
+        siren: griffe_core::domain::Siren::parse("559999008").unwrap(),
         vat_number: None,
         address: griffe_core::domain::Address {
             street: "12 rue de la Paix".to_string(),
@@ -1578,7 +1578,7 @@ async fn the_company_profile_roundtrips_through_set_profile_show_and_the_company
         json!({
             "name": "Lumen Conseil",
             "legal_form": "SASU",
-            "siren": "552100554",
+            "siren": "559999008",
             "street": "1 rue de la Paix",
             "postal_code": "75002",
             "city": "Paris",
@@ -1595,7 +1595,7 @@ async fn the_company_profile_roundtrips_through_set_profile_show_and_the_company
     let shown = call(&client, "company.show", json!(null)).await;
     let profile = json_of(&shown);
     assert_eq!(profile["name"], "Lumen Conseil");
-    assert_eq!(profile["siren"], "552100554");
+    assert_eq!(profile["siren"], "559999008");
     // La règle de télédéclaration dérivée : SASU parisienne au SIREN 55… → le 23 du mois, en
     // trimestriel puisque c'est le régime déclaré.
     assert_eq!(profile["vat_filing"]["rule"]["day"], 23);
@@ -1854,7 +1854,7 @@ async fn a_fiscal_year_can_be_shown_and_amended_but_approval_and_deletion_need_a
             &SetCompanyProfile {
                 name: "Lumen Conseil".into(),
                 legal_form: "SASU".into(),
-                siren: Siren::parse("552100554").unwrap(),
+                siren: Siren::parse("559999008").unwrap(),
                 vat_number: None,
                 address: Address {
                     street: "1 rue de la Paix".into(),
@@ -2058,7 +2058,7 @@ async fn exporting_the_fec_writes_the_regulatory_file_and_never_overwrites() {
             &griffe_core::company::SetCompanyProfile {
                 name: "Lumen Conseil".into(),
                 legal_form: "SASU".into(),
-                siren: griffe_core::domain::Siren::parse("552100554").unwrap(),
+                siren: griffe_core::domain::Siren::parse("559999008").unwrap(),
                 vat_number: None,
                 address: griffe_core::domain::Address {
                     street: "1 rue de la Paix".into(),
@@ -2119,11 +2119,11 @@ async fn exporting_the_fec_writes_the_regulatory_file_and_never_overwrites() {
     .await;
     assert_eq!(exported.is_error, Some(false), "{exported:?}");
     let result = json_of(&exported);
-    assert_eq!(result["summary"]["file_name"], "552100554FEC20261231.txt");
+    assert_eq!(result["summary"]["file_name"], "559999008FEC20261231.txt");
     // La facture, puis l'IS de clôture en OD (lot 31) : 15 % de 2 000 € = 300 €.
     assert_eq!(result["summary"]["entries"], 2);
     assert_eq!(result["summary"]["total_debit_cents"], 270_000);
-    let path = dir.join("552100554FEC20261231.txt");
+    let path = dir.join("559999008FEC20261231.txt");
     assert_eq!(result["path"], path.to_str().unwrap());
     let content = std::fs::read_to_string(&path).unwrap();
     assert!(content.starts_with("JournalCode|JournalLib|"), "{content}");
@@ -2143,7 +2143,7 @@ async fn exporting_the_fec_writes_the_regulatory_file_and_never_overwrites() {
     let report = json_of(&checked);
     assert_eq!(report["conformant"], true, "{report}");
     assert_eq!(report["error_count"], 0, "{report}");
-    assert_eq!(report["file_name"], "552100554FEC20261231.txt", "{report}");
+    assert_eq!(report["file_name"], "559999008FEC20261231.txt", "{report}");
 
     client.cancel().await.unwrap();
 }
@@ -2160,12 +2160,12 @@ async fn rendering_an_invoice_writes_a_facturx_pdf() {
         json!({
             "name": "Lumen Conseil",
             "legal_form": "SASU",
-            "siren": "552100554",
+            "siren": "559999008",
             "street": "1 rue de la Paix",
             "postal_code": "75002",
             "city": "Paris",
             "country": "FR",
-            "vat_number": "FR96552100554",
+            "vat_number": "FR07559999008",
         }),
     )
     .await;
@@ -2830,7 +2830,7 @@ async fn requesting_a_vat_refund_over_mcp_needs_a_human_before_case_26_appears()
             &griffe_core::company::SetCompanyProfile {
                 name: "Lumen Conseil".into(),
                 legal_form: "SASU".into(),
-                siren: Siren::parse("552100554").unwrap(),
+                siren: Siren::parse("559999008").unwrap(),
                 vat_number: None,
                 address: Address {
                     street: "18 rue des Ateliers".into(),
@@ -2943,7 +2943,7 @@ async fn recording_a_vat_reversal_over_mcp_needs_a_human_before_case_15_appears(
             &griffe_core::company::SetCompanyProfile {
                 name: "Lumen Conseil".into(),
                 legal_form: "SASU".into(),
-                siren: Siren::parse("552100554").unwrap(),
+                siren: Siren::parse("559999008").unwrap(),
                 vat_number: None,
                 address: Address {
                     street: "18 rue des Ateliers".into(),

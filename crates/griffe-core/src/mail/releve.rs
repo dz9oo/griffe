@@ -929,7 +929,7 @@ PHRASE-SECRETE-AVIS\n\
 --bound\n\
 Content-Type: message/delivery-status\n\
 \n\
-Final-Recipient: rfc822; contact@atelier-du-mail.fr\n\
+Final-Recipient: rfc822; contact@atelier-du-mail.test\n\
 Action: failed\n\
 Status: 5.1.1\n\
 \n\
@@ -950,7 +950,7 @@ Message-ID: <dead@griffe.local>\n\
             .execute_batch(
                 "INSERT INTO clients (id, name, created_at, switchboard_email) VALUES
                     ('c1', 'Camille', '2026-09-01T00:00:00Z', 'camille@riviere.test'),
-                    ('c2', 'Atelier', '2026-09-01T00:00:00Z', 'contact@atelier-du-mail.fr');
+                    ('c2', 'Atelier', '2026-09-01T00:00:00Z', 'contact@atelier-du-mail.test');
                  INSERT INTO opportunities (
                     id, client_id, name, stage, amount_cents, probability_percent,
                     next_action_at, created_at
@@ -966,7 +966,7 @@ Message-ID: <dead@griffe.local>\n\
                     '2026-09-02T00:00:00Z', '2026-09-02T00:00:00Z', '2026-09-02T00:00:00Z',
                     'c1', 'opportunity:o1'
                  ), (
-                    'm2', 'letter', 'sent', 'nicolas@lumen.test', 'contact@atelier-du-mail.fr',
+                    'm2', 'letter', 'sent', 'nicolas@lumen.test', 'contact@atelier-du-mail.test',
                     'Devis', 'La lettre.', '<dead@griffe.local>',
                     '2026-09-02T00:00:00Z', '2026-09-02T00:00:00Z', '2026-09-02T00:00:00Z',
                     'c2', 'opportunity:o2'
@@ -1063,7 +1063,7 @@ Message-ID: <dead@griffe.local>\n\
             .iter()
             .find(|entry| entry.command_name == "mail.mark_address")
             .expect("marque");
-        assert!(marked.command_json.contains("contact@atelier-du-mail.fr"));
+        assert!(marked.command_json.contains("contact@atelier-du-mail.test"));
         assert!(!marked.command_json.contains("PHRASE-SECRETE-AVIS"));
         let lines = list_box(&vault, &mailbox).unwrap();
         assert_eq!(lines[0].view, "En échec");
@@ -1205,7 +1205,7 @@ Message-ID: <ada@example.test>\n\
             .unwrap();
         let personal = "\
 From: Ami <ami@exemple.test>\n\
-To: perso@icloud.com\n\
+To: perso@icloud.test\n\
 Subject: Privé\n\
 Message-ID: <prive@exemple.test>\n\
 \n\
@@ -1239,7 +1239,7 @@ secret\n";
         seed(&mut vault);
         let personal = "\
 From: Ami <ami@exemple.test>\n\
-To: perso@icloud.com\n\
+To: perso@icloud.test\n\
 Subject: Privé\n\
 Message-ID: <prive@exemple.test>\n\
 \n\
@@ -1260,7 +1260,7 @@ secret\n";
                  VALUES ('prive@exemple.test', 'c2', 'o2', 'auto');
                  UPDATE opportunities SET reply_hold = 1 WHERE id = 'o2';
                  INSERT INTO address_fault (client_id, address, status, message_id) VALUES
-                    ('c2', 'contact@atelier-du-mail.fr', 'failed', 'prive@exemple.test'),
+                    ('c2', 'contact@atelier-du-mail.test', 'failed', 'prive@exemple.test'),
                     ('c1', 'camille@riviere.test', 'confirmed', 'prive@exemple.test');",
             )
             .unwrap();
@@ -1368,7 +1368,7 @@ secret\n";
         seed(&mut vault);
         let personal = "\
 From: Ami <ami@exemple.test>\n\
-To: perso@icloud.com\n\
+To: perso@icloud.test\n\
 Subject: Privé\n\
 Message-ID: <prive-choix@exemple.test>\n\
 \n\

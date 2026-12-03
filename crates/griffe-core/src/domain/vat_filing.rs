@@ -224,19 +224,19 @@ mod tests {
 
     #[test]
     fn a_sasu_in_paris_files_on_the_23rd_or_24th_by_siren_leading_pair() {
-        // 552 100 554 commence par 55 → tranche 00–74 → le 23.
-        let rule = Ca3FilingRule::derive("SASU", "Argon Digital", siren("552100554"), "75002");
+        // 559 999 008 commence par 55 → tranche 00–74 → le 23.
+        let rule = Ca3FilingRule::derive("SASU", "Argon Digital", siren("559999008"), "75002");
         assert_eq!(rule.category, VatFilerCategory::PublicLimitedCompany);
         assert_eq!(rule.zone, VatFilingZone::ParisPetiteCouronne);
         assert_eq!(rule.siren_leading_pair, 55);
         assert_eq!(rule.day, 23);
-        // 732 829 320 commence par 73 → encore 00–74 ; 910 000 009 commence par 91 → 75–99 → le 24.
+        // 732 829 320 commence par 73 → encore 00–74 ; 917 028 755 commence par 91 → 75–99 → le 24.
         assert_eq!(
             Ca3FilingRule::derive("SAS", "X", siren("732829320"), "92100").day,
             23
         );
         assert_eq!(
-            Ca3FilingRule::derive("SAS", "X", siren("910000009"), "93200").day,
+            Ca3FilingRule::derive("SAS", "X", siren("917028755"), "93200").day,
             24
         );
     }
@@ -244,15 +244,15 @@ mod tests {
     #[test]
     fn outside_paris_the_siren_does_not_matter() {
         assert_eq!(
-            Ca3FilingRule::derive("SASU", "X", siren("552100554"), "69001").day,
+            Ca3FilingRule::derive("SASU", "X", siren("559999008"), "69001").day,
             24
         );
         assert_eq!(
-            Ca3FilingRule::derive("EURL", "X", siren("552100554"), "31000").day,
+            Ca3FilingRule::derive("EURL", "X", siren("559999008"), "31000").day,
             21
         );
         assert_eq!(
-            Ca3FilingRule::derive("SARL", "X", siren("910000009"), "13001").day,
+            Ca3FilingRule::derive("SARL", "X", siren("917028755"), "13001").day,
             21
         );
     }
@@ -260,7 +260,7 @@ mod tests {
     #[test]
     fn other_companies_in_paris_are_spread_over_19_20_and_21() {
         assert_eq!(
-            Ca3FilingRule::derive("SARL", "X", siren("552100554"), "75001").day,
+            Ca3FilingRule::derive("SARL", "X", siren("559999008"), "75001").day,
             19
         );
         assert_eq!(
@@ -268,19 +268,19 @@ mod tests {
             20
         );
         assert_eq!(
-            Ca3FilingRule::derive("SNC", "X", siren("910000009"), "92000").day,
+            Ca3FilingRule::derive("SNC", "X", siren("917028755"), "92000").day,
             21
         );
     }
 
     #[test]
     fn sole_traders_depend_on_the_name_initial_and_zone() {
-        let paris = |name: &str| Ca3FilingRule::derive("EI", name, siren("552100554"), "75010");
+        let paris = |name: &str| Ca3FilingRule::derive("EI", name, siren("559999008"), "75010");
         assert_eq!(paris("Hugo Martin").day, 15);
         assert_eq!(paris("Éric Martin").day, 15, "É est déaccentué en E");
         assert_eq!(paris("Inès Martin").day, 17);
         let lyon = |name: &str| {
-            Ca3FilingRule::derive("Entreprise individuelle", name, siren("552100554"), "69003")
+            Ca3FilingRule::derive("Entreprise individuelle", name, siren("559999008"), "69003")
         };
         assert_eq!(lyon("Alice Durand").day, 16);
         assert_eq!(lyon("Zoé Durand").day, 19);

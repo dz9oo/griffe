@@ -25,7 +25,7 @@ fn profile(name: &str) -> CompanyProfile {
     CompanyProfile {
         name: name.to_string(),
         legal_form: "SASU".to_string(),
-        siren: Siren::parse("552100554").unwrap(),
+        siren: Siren::parse("559999008").unwrap(),
         vat_number: None,
         address: Address {
             street: "12 rue de la Paix".to_string(),
@@ -121,7 +121,7 @@ fn liasse_export_serializes_with_the_expected_cases() {
     let export = liasse_export(&profile, &year, None);
 
     assert!(export.approved);
-    assert_eq!(export.siren, "552100554");
+    assert_eq!(export.siren, "559999008");
     // Sans livre, le snapshot ne remplit plus les cases du compte de résultat.
     assert!(
         export.entries.iter().all(|e| e.form != "2033-B"

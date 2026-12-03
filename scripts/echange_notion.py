@@ -20,6 +20,13 @@ Le jeton d'intégration se lit dans un fichier de mode 0600
 ``~/.config/griffe/notion-jeton``). Il n'est jamais un argument, et il
 n'entre ni dans le fichier ni dans le journal d'audit.
 
+Les identifiants des bases Notion se lisent à côté du jeton, dans
+``notion-bases.json`` (même dossier, ou ``--bases``). C'est un objet JSON
+aux six clés ``opportunites``, ``organisations``, ``contacts``,
+``lignes``, ``series`` et ``phrases`` ; ``scripts/notion-bases.example.json``
+en donne la forme avec des identifiants fictifs. Sans ce fichier, le
+script s'arrête avant tout appel à Notion. Il n'est jamais versionné.
+
 L'exemple est la Mairie de Valvert, conversation Refonte du site.
 """
 
@@ -28,22 +35,19 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import stat
 import sys
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_FLOOR
 from pathlib import Path
 
 VERSION_NOTION = "2025-09-03"
 VERSION_ECHANGE = 1
-# Pages et select : skill griffe-import-prospects.
-OPPORTUNITES = "93a1d787-40e5-4ea9-a6fe-4eb3e5132706"
-ORGANISATIONS = "61995cfa-952f-4006-9248-b35a456779a3"
-CONTACTS = "414faeaf-4028-4d9a-935d-4fea1052cfed"
-LIGNES = "f6f78908-a88b-4642-a6e8-1c28fa7625f7"
-SERIES = "a973606b-0097-401b-bdf1-94b417ea04fc"
-PHRASES = "3fb47a5c-6016-8178-849a-dd7b42c8be4e"
+# Select de la file : skill griffe-import-prospects. Les bases sont dans
+# notion-bases.json, à côté du jeton.
 SELECT_FILE = "À importer"
 STATUTS_CLOS = frozenset({"Ignorée", "Gagnée", "Perdue"})
 # Le plus long d'abord : une balise courte ne mange pas une balise longue.
@@ -85,6 +89,48 @@ class ReportRate(Echec):
         self.fiche = fiche
         self.piste = piste
         self.origine = origine
+
+
+CLES_BASES = ("opportunites", "organisations", "contacts", "lignes", "series", "phrases")
+FORME_IDENTIFIANT = re.compile(
+    r"[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}",
+    re.IGNORECASE,
+)
+
+
+@dataclass(frozen=True)
+class Bases:
+    """Identifiants des bases Notion, lus dans ``notion-bases.json``."""
+
+    opportunites: str
+    organisations: str
+    contacts: str
+    lignes: str
+    series: str
+    phrases: str
+
+
+def chemin_bases() -> Path:
+    return chemin_jeton().with_name("notion-bases.json")
+
+
+def lire_bases(chemin: Path) -> Bases:
+    """Lit les six identifiants. Refuse un fichier absent, incomplet ou mal formé."""
+    try:
+        brut = json.loads(chemin.read_text(encoding="utf-8"))
+    except FileNotFoundError as erreur:
+        raise Echec(f"bases Notion introuvables : {chemin}") from erreur
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as erreur:
+        raise Echec(f"bases Notion illisibles : {chemin}") from erreur
+    if not isinstance(brut, dict):
+        raise Echec(f"bases Notion illisibles : {chemin}")
+    valeurs = {}
+    for cle in CLES_BASES:
+        valeur = brut.get(cle)
+        if not isinstance(valeur, str) or not FORME_IDENTIFIANT.fullmatch(valeur.strip()):
+            raise Echec(f"base Notion manquante ou mal formée : {cle}")
+        valeurs[cle] = valeur.strip()
+    return Bases(**valeurs)
 
 
 def chemin_jeton() -> Path:
@@ -680,10 +726,10 @@ def assembler(file_pages, organisations, contacts, lignes, series, blocs, aujour
     return document, suivi
 
 
-def lire(transport, aujourdhui: str) -> tuple[dict, dict]:
+def lire(transport, aujourdhui: str, bases: Bases) -> tuple[dict, dict]:
     file_pages = interroger(
         transport,
-        OPPORTUNITES,
+        bases.opportunites,
         {"filter": {"property": "Griffe", "select": {"equals": SELECT_FILE}}},
     )
     if not file_pages:
@@ -702,10 +748,10 @@ def lire(transport, aujourdhui: str) -> tuple[dict, dict]:
             "quoi_repris": [],
         }
         return document, suivi
-    organisations = interroger(transport, ORGANISATIONS, {})
-    contacts = interroger(transport, CONTACTS, {})
-    lignes = interroger(transport, LIGNES, {})
-    series = interroger(transport, SERIES, {})
+    organisations = interroger(transport, bases.organisations, {})
+    contacts = interroger(transport, bases.contacts, {})
+    lignes = interroger(transport, bases.lignes, {})
+    series = interroger(transport, bases.series, {})
     completer_relations(transport, file_pages)
     # Les corps viennent après les cinq bases.
     a_lire = []
@@ -949,11 +995,11 @@ def empreinte_blocs(blocs: list) -> tuple:
     return tuple((bloc.get("type"), texte_bloc(bloc)) for bloc in blocs)
 
 
-def miroiter(transport, catalogue: dict) -> str:
+def miroiter(transport, catalogue: dict, bases: Bases) -> str:
     if catalogue.get("version") != VERSION_ECHANGE:
         raise Echec("version d'échange inconnue")
     voulus = rendre_phrases(catalogue)
-    actuels = enfants(transport, PHRASES)
+    actuels = enfants(transport, bases.phrases)
     preambule = 3 if len(actuels) >= 3 else len(actuels)
     queue = actuels[preambule:]
     if empreinte_blocs(queue) == empreinte_blocs(voulus):
@@ -970,7 +1016,7 @@ def miroiter(transport, catalogue: dict) -> str:
         try:
             transport.appel(
                 "PATCH",
-                f"/v1/blocks/{PHRASES}/children",
+                f"/v1/blocks/{bases.phrases}/children",
                 {"children": voulus[debut:debut + 100]},
             )
         except NotionErreur as erreur:
@@ -1003,6 +1049,7 @@ def _jour(valeur: str | None) -> str:
 def construire_analyseur() -> argparse.ArgumentParser:
     commun = argparse.ArgumentParser(add_help=False)
     commun.add_argument("--jeton", type=Path, default=None)
+    commun.add_argument("--bases", type=Path, default=None)
     analyseur = argparse.ArgumentParser(
         description="Fichier d'échange Notion. N'ouvre pas le coffre.",
     )
@@ -1040,9 +1087,10 @@ def commande(argv: list[str], transport=None) -> int:
     jeton = None
     try:
         jeton = lire_jeton(args.jeton or chemin_jeton())
+        bases = lire_bases(args.bases or chemin_bases())
         client = transport if transport is not None else ClientHttp(jeton)
         if args.geste == "lire":
-            document, suivi = lire(client, _jour(args.aujourdhui))
+            document, suivi = lire(client, _jour(args.aujourdhui), bases)
             ecrire_json(args.sortie, document)
             ecrire_json(chemin_suivi(args.sortie), suivi)
             afficher_lecture(document, suivi)
@@ -1059,7 +1107,7 @@ def commande(argv: list[str], transport=None) -> int:
             catalogue = json.loads(args.series.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as erreur:
             raise Echec("catalogue illisible") from erreur
-        print(miroiter(client, catalogue))
+        print(miroiter(client, catalogue, bases))
         return 0
     except ReportRate as erreur:
         ecrire_report_rate(erreur, jeton)

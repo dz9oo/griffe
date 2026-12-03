@@ -16,7 +16,7 @@ fn set_company_profile(db: &Path) {
             "--legal-form",
             "SASU",
             "--siren",
-            "552100554",
+            "559999008",
             "--street",
             "12 rue de la Paix",
             "--postal-code",

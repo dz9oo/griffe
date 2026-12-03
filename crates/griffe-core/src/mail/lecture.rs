@@ -362,7 +362,7 @@ mod tests {
     fn ask(phase: LecturePhase, empty: bool, readable: bool) -> LectureAsk {
         LectureAsk {
             phase,
-            address: "nicolas@lumen-conseil.fr".to_string(),
+            address: "nicolas@lumen-conseil.test".to_string(),
             mirror_empty: empty,
             readable,
             waiting_addresses: false,
@@ -427,7 +427,7 @@ mod tests {
         let (sentence, count, meta, stall) = glyph(&face);
         assert_eq!(sentence, "Griffe ouvre le compte.");
         assert_eq!(count, "Le compte");
-        assert_eq!(meta, "nicolas@lumen-conseil.fr");
+        assert_eq!(meta, "nicolas@lumen-conseil.test");
         assert!(!stall);
         assert!(face.poll);
         assert_eq!(face.empty, "Les lettres arrivent.");
@@ -463,7 +463,7 @@ mod tests {
         let (sentence, count, meta, stall) = glyph(&face);
         assert_eq!(sentence, "Griffe lit la réception.");
         assert_eq!(count, "3 sur 14");
-        assert_eq!(meta, "La réception · nicolas@lumen-conseil.fr");
+        assert_eq!(meta, "La réception · nicolas@lumen-conseil.test");
         assert!(!stall);
         assert_eq!(face.mode, LectureMode::Glyph);
     }
@@ -482,7 +482,7 @@ mod tests {
         let (sentence, count, meta, _) = glyph(&face);
         assert_eq!(sentence, "Griffe lit les envoyées.");
         assert_eq!(count, "Les envoyées");
-        assert_eq!(meta, "nicolas@lumen-conseil.fr");
+        assert_eq!(meta, "nicolas@lumen-conseil.test");
     }
 
     #[test]
@@ -498,7 +498,7 @@ mod tests {
         ));
         let (_, count, meta, _) = glyph(&face);
         assert_eq!(count, "Aucune lettre");
-        assert_eq!(meta, "La réception · nicolas@lumen-conseil.fr");
+        assert_eq!(meta, "La réception · nicolas@lumen-conseil.test");
     }
 
     #[test]
@@ -597,7 +597,7 @@ mod tests {
         assert_eq!(count, "Le compte");
         assert_eq!(
             meta,
-            "nicolas@lumen-conseil.fr · nouvel essai dans un instant."
+            "nicolas@lumen-conseil.test · nouvel essai dans un instant."
         );
         assert!(stall);
         assert!(face.poll);
