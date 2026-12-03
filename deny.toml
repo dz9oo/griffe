@@ -64,6 +64,10 @@ exceptions = [
     # Racines Mozilla pour vérifier le certificat du serveur. À partir de 1.0 le
     # paquet de certificats est sous CDLA-Permissive-2.0 (licence de données, permissive).
     { allow = ["CDLA-Permissive-2.0"], crate = "webpki-roots" },
+    # Amalgamation SQLCipher que `libsqlite3-sys` 0.40 compile pour le coffre : SQLite est
+    # dans le domaine public (blessing), libtomcrypt sous WTFPL, ne sert que sans
+    # bibliothèque cryptographique système. Aucune obligation de plus que MIT.
+    { allow = ["blessing", "WTFPL"], crate = "sqlcipher-src" },
 ]
 
 [licenses.private]

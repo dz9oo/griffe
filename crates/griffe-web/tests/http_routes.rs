@@ -3585,6 +3585,34 @@ async fn letter_vat_reversal_drops_the_carried_credit() {
                 )
                 .unwrap(),
         );
+        // L'acompte d'IS du 15 septembre est réglé : la prochaine échéance est la CA3 de
+        // septembre, celle qui porte le reversement.
+        applied(
+            Executor::new(&mut store)
+                .execute(
+                    &griffe_core::society::MarkDutyFiled {
+                        kind: griffe_core::fiscal::FiscalDeadlineKind::IsAcompte,
+                        period_key: "2026-09-15".into(),
+                        due_on: time::macros::date!(2026 - 09 - 15),
+                        filed_on: time::macros::date!(2026 - 09 - 15),
+                    },
+                    &human_ctx(),
+                )
+                .unwrap(),
+        );
+        // Le coffre s'ouvre le jour simulé. Sans cette date, `vault_started_on` retombe sur
+        // le premier horodatage du journal d'audit, pris à l'horloge système et non au jour
+        // simulé : toute échéance antérieure à la vraie date passe en rattrapage, et la
+        // prochaine échéance de l'accueil dépend du jour où le test tourne.
+        store
+            .connection()
+            .execute(
+                "INSERT INTO setup (id, declared_new_company, updated_at, created_on)
+                 VALUES (1, 0, '2026-09-15T00:00:00Z', '2026-09-15')
+                 ON CONFLICT (id) DO UPDATE SET created_on = '2026-09-15'",
+                [],
+            )
+            .unwrap();
     }
     let router = griffe_web::router(state);
 
