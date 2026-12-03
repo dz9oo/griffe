@@ -13,9 +13,8 @@
 /notes-perso/
 /testdata/
 
+# Configuration locale du script Notion (scripts/echange_notion.py)
+notion-bases.json
+
 /crates/griffe-desktop/binaries/typst*
 minisign.key
-
-# Configuration locale du script Notion (scripts/echange_notion.py)
-notion-jeton
-notion-bases.json
