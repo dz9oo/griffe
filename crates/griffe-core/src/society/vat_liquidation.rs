@@ -76,6 +76,8 @@ pub struct PostedVatLiquidation {
 
 /// Pose l'OD de liquidation du mois `period_key`. `on` est le jour du geste :
 /// le mois doit être fini (son dernier jour, ou après).
+///
+/// Règle métier `R-TVA-04` du guide du développeur.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LiquidateCa3 {
     pub period_key: String,

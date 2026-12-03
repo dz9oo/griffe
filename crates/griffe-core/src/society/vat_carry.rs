@@ -92,6 +92,8 @@ fn require_credit(credit: Money) -> Result<(), AppError> {
 
 /// Enregistre le crédit à reporter — une seule fois. Ensuite il est figé
 /// ([`VatCarryInError::Immutable`]).
+///
+/// Règle métier `R-TVA-06` du guide du développeur.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordVatCarryIn {
     pub after_period: String,
