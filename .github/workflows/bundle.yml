@@ -46,17 +46,25 @@ jobs:
           prefix-key: fhs-appimage
           cache-on-failure: true
       - name: Typst sidecar
+        # La facture appelle `pdf.attach` (Typst 0.14 et plus) ; le PDF/A-3b et son XML
+        # associé passent les tests de conformité avec 0.15.1. Empreinte publiée par Typst.
+        env:
+          TYPST_VERSION: "0.15.1"
+          TYPST_SHA256: a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c
         run: |
           set -euo pipefail
           mkdir -p crates/griffe-desktop/binaries
           curl -sSL -o /tmp/typst.tar.xz \
-            https://github.com/typst/typst/releases/download/v0.13.1/typst-x86_64-unknown-linux-musl.tar.xz
+            "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz"
+          echo "${TYPST_SHA256}  /tmp/typst.tar.xz" | sha256sum -c -
           tar -xJf /tmp/typst.tar.xz -C /tmp
           # l'archive pose typst-x86_64-unknown-linux-musl/typst
           src=/tmp/typst-x86_64-unknown-linux-musl/typst
           test -f "$src"
           cp "$src" crates/griffe-desktop/binaries/typst-x86_64-unknown-linux-gnu
           chmod +x crates/griffe-desktop/binaries/typst-x86_64-unknown-linux-gnu
+          crates/griffe-desktop/binaries/typst-x86_64-unknown-linux-gnu --version \
+            | grep -q "^typst ${TYPST_VERSION} "
       - name: tauri-cli
         run: cargo install tauri-cli --locked --version 2.11.4
       - name: AppImage
@@ -85,6 +93,10 @@ jobs:
           # Tauri pose apprun-old, qui ignore $ARGV0. On le remplace, puis on
           # recompress toujours : sinon une image sans libwayland garderait l'ancien AppRun.
           install -m 755 "${{ github.workspace }}/packaging/appimage/AppRun" squashfs-root/AppRun
+          # linuxdeploy pose un RUNPATH sur tout ce qui est dans usr/bin. Typst est un
+          # exécutable musl statique : patché, il plante au lancement. On remet l'original.
+          install -m 755 "${{ github.workspace }}/crates/griffe-desktop/binaries/typst-x86_64-unknown-linux-gnu" \
+            squashfs-root/usr/bin/typst
           # Le runner crée des dossiers en 0700. appimagetool refuse alors de
           # refermer l'image : un autre utilisateur n'y entrerait pas.
           chmod -R a+rX squashfs-root
@@ -113,8 +125,15 @@ jobs:
             echo "l'AppImage est lié au store Nix" >&2
             exit 1
           fi
-          test -e squashfs-root/usr/bin/typst \
-            -o -e squashfs-root/usr/bin/typst-x86_64-unknown-linux-gnu
+          test -x squashfs-root/usr/bin/typst
+          # Le Typst embarqué doit compiler une pièce jointe PDF/A-3b, comme une facture.
+          fumee=$(mktemp -d)
+          printf '<a/>\n' > "$fumee/f.xml"
+          printf '#pdf.attach("f.xml", relationship: "alternative", mime-type: "text/xml", description: "fumée")\nFumée\n' \
+            > "$fumee/f.typ"
+          squashfs-root/usr/bin/typst compile --pdf-standard a-3b "$fumee/f.typ" "$fumee/f.pdf"
+          test -s "$fumee/f.pdf"
+          rm -rf "$fumee"
           sha256sum "$(basename "${img[0]}")" | tee "$(basename "${img[0]}").sha256"
           sha256sum -c "$(basename "${img[0]}").sha256"
       - name: Tarball natif (ELF + Typst, WebKit hôte)
