@@ -71,8 +71,8 @@ fn valvert() -> DossierFile {
         }),
         courriel: Some("mairie@valvert.example".to_string()),
         telephone: Some("0327444444".to_string()),
-        siren: Some("552100554".to_string()),
-        tva: Some("FR96552100554".to_string()),
+        siren: Some("559999008".to_string()),
+        tva: Some("FR07559999008".to_string()),
         types: None,
         travaux: Some("Le site n'est pas conforme.".to_string()),
         contact: Some(ContactFile {
@@ -124,10 +124,10 @@ fn a_cent_amount_is_the_sum_and_a_second_apply_does_not_rewrite() {
     let client = clients::client_by_id(store.connection(), fiche)
         .unwrap()
         .unwrap();
-    assert_eq!(client.siren, Some(Siren::parse("552100554").unwrap()));
+    assert_eq!(client.siren, Some(Siren::parse("559999008").unwrap()));
     assert_eq!(
         client.vat_number,
-        Some(VatNumber::parse("FR96552100554").unwrap())
+        Some(VatNumber::parse("FR07559999008").unwrap())
     );
     assert_eq!(client.switchboard_phone.as_deref(), Some("03 27 44 44 44"));
     let person = clients::correspondent(store.connection(), fiche)
