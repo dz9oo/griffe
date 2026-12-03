@@ -764,6 +764,11 @@ fn vat_scheme_for(conn: &Connection, today: Date) -> Result<VatFilingScheme, App
     ))
 }
 
+/// Les démarches de la société dans la fenêtre de la liste, avec leur date et leur montant
+/// quand il est connu.
+///
+/// Règles métier `R-ECH-01`, `R-ECH-02` et `R-ECH-07` du guide du développeur.
+///
 /// # Errors
 pub fn society_duties(conn: &Connection, today: Date) -> Result<Vec<Duty>, AppError> {
     let calendar = fiscal_calendar(conn, today)?;
@@ -857,6 +862,7 @@ fn has_duty(duties: &[Duty], kind: FiscalDeadlineKind, period_key: &str) -> bool
         .any(|d| d.kind == kind && d.period_key == period_key)
 }
 
+/// Règle métier `R-ECH-02` du guide du développeur.
 fn duty_window_start(conn: &Connection, today: Date) -> Result<Date, AppError> {
     let lookback = sub_months(today, 12);
     let opens_on = opening_balance(conn)?.map(|o| o.balance.opens_on);
