@@ -182,6 +182,8 @@ impl Command for ImportIssuedInvoice {
 
 /// Émet un avoir annulant intégralement `invoice_id` : une facture à part entière, aux lignes
 /// négatées, jamais une modification de l'originale.
+///
+/// Règles métier `R-FAC-02` et `R-FAC-04` du guide du développeur.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IssueCreditNote {
     pub invoice_id: InvoiceId,
@@ -260,6 +262,8 @@ impl Command for IssueCreditNote {
 }
 
 /// Constate que le reste dû d'une facture n'est plus attendu : une perte, jamais un avoir.
+///
+/// Règle métier `R-FAC-05` du guide du développeur.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WriteOffReceivable {
     pub invoice_id: InvoiceId,
@@ -470,6 +474,8 @@ impl Command for VoidPayment {
 /// Importe des transactions déjà analysées (voir [`super::import`] pour les parseurs CSV/OFX,
 /// des fonctions pures, séparées de cette commande). Les doublons (même date, montant,
 /// libellé) sont silencieusement ignorés — un relevé réimporté par erreur ne duplique rien.
+///
+/// Règle métier `R-BQ-02` du guide du développeur.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImportBankTransactions {
     pub transactions: Vec<ParsedTransaction>,
@@ -492,6 +498,8 @@ impl Command for ImportBankTransactions {
 
 /// Rapproche une transaction bancaire importée avec une facture : enregistre un encaissement
 /// et marque la transaction comme rapprochée.
+///
+/// Règle métier `R-BQ-03` du guide du développeur.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReconcileTransaction {
     pub transaction_id: BankTransactionId,

@@ -4,6 +4,8 @@
 //! crate est l'« adaptateur documentaire » : il reçoit des données du domaine déjà lues
 //! (`CompanyProfile`, `FiscalYearRecord`, `AccountingResult`, `BalanceSheet`), ne touche jamais
 //! la base, et c'est lui qui fait l'IO process vers le binaire `typst`.
+//!
+//! Le guide du développeur (`docs/guide/`, `just guide`) situe ce crate dans l'ensemble.
 
 mod appropriation;
 mod balance_sheet;

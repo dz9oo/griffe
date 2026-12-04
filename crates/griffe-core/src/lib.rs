@@ -2,6 +2,10 @@
 //!
 //! `domain` ne fait aucune IO. `store` porte la persistance `SQLCipher`. `app` expose les
 //! `Command`/`Query` : c'est l'unique surface que consomment la CLI, le serveur MCP et la GUI.
+//!
+//! Pour entrer : [`app`] (commandes, exécuteur, audit), [`store`] (coffre et migrations),
+//! [`domain`] (types sans IO), puis le module du sujet. Le guide du développeur
+//! (`docs/guide/`, `just guide`) donne la carte des modules et les règles métier.
 
 pub mod accounting;
 pub mod app;

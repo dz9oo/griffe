@@ -115,6 +115,8 @@ pub struct ParsedStatement {
 /// Analyse un relevé depuis ses octets, en devinant tout ce qui peut l'être (voir le
 /// commentaire de module). `hint` force le format quand la détection se trompe.
 ///
+/// Règle métier `R-BQ-01` du guide du développeur.
+///
 /// # Errors
 ///
 /// [`ImportError::Unrecognized`] si ni un OFX ni un CSV lisible n'y est reconnu,

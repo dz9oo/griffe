@@ -1,5 +1,7 @@
 # Brief — relances (lot 47, à concevoir)
 
+> **Archive.** Ce brief est conservé tel quel. Il nomme encore le produit FreeFlow et décrit un état antérieur. La référence est [`relances-design.md`](./relances-design.md).
+
 Brief daté du 5 septembre 2026. Le produit envoie désormais depuis Le courrier.
 Ce texte garde les décisions d’alors. La spec tenue est [`relances-design.md`](./relances-design.md).
 

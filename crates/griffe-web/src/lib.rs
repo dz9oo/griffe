@@ -1,5 +1,7 @@
 //! Routeur Axum + templates Maud/htmx : la même surface est servie à la coque Tauri (via
 //! protocole URI custom in-process) et aux tests HTTP directs sur le `Router`.
+//!
+//! Le guide du développeur (`docs/guide/`, `just guide`) situe ce crate dans l'ensemble.
 
 mod assets;
 mod audit;
