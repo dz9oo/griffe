@@ -71,6 +71,8 @@ pub fn is_french_business_day(date: Date) -> bool {
 /// qui tombe un samedi, un dimanche ou un jour férié est reportée au premier jour ouvrable
 /// suivant).
 ///
+/// Règle métier `R-ECH-04` du guide du développeur.
+///
 /// # Panics
 ///
 /// Ne panique jamais en pratique : `Date::next_day` ne peut échouer qu'au-delà de l'an 9999, et il

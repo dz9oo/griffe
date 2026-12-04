@@ -10,6 +10,8 @@
 //! l'état du coffre est maintenant porté par [`griffe_web::AppState`] et rendu comme un écran
 //! ordinaire du routeur (`/unlock`, `/setup`) — lancée depuis un lanceur graphique, sans
 //! terminal pour voir un `eprintln!`, l'application reste utilisable.
+//!
+//! Le guide du développeur (`docs/guide/`, `just guide`) situe ce crate dans l'ensemble.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod launch;

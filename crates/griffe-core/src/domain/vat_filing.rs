@@ -159,6 +159,8 @@ impl Ca3FilingRule {
     pub const EARLIEST_DAY: u8 = 15;
 
     /// Dérive la règle depuis les données du profil d'entreprise.
+    ///
+    /// Règle métier `R-ECH-03` du guide du développeur.
     #[must_use]
     pub fn derive(legal_form: &str, name: &str, siren: Siren, postal_code: &str) -> Self {
         let zone = VatFilingZone::from_postal_code(postal_code);

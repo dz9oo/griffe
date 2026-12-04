@@ -3,6 +3,9 @@
 Le mode d’emploi est dans l’application : le pied, Aide. Ces pages ne le
 recopient pas. Un agent LLM lit d’abord [`AGENTS.md`](../AGENTS.md).
 
+Pour comprendre le code, le lancer et le faire évoluer : le guide du
+développeur, [`guide/`](./guide/src/introduction.md) (`just guide`).
+
 | Fichier | Pour qui | Sujet |
 |---|---|---|
 | [livre.md](./livre.md) | Utilisateur et contributeur | Le livre et les déclarations. Les sigles y sont nommés, parce qu’on les recopie. |

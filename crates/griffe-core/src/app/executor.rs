@@ -50,6 +50,8 @@ impl<'a> Executor<'a> {
 
     /// Exécute `command` selon le contexte fourni.
     ///
+    /// Règles métier `R-COF-01` et `R-COF-02` du guide du développeur.
+    ///
     /// # Errors
     ///
     /// Retourne une erreur si la persistance échoue ou si la commande elle-même échoue.
