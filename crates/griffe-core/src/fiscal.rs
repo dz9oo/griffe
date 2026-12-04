@@ -36,6 +36,8 @@ use crate::opening_balance::opening_balance;
 
 /// Seuil de dispense des acomptes d'IS : aucun acompte n'est dû si l'IS de l'exercice précédent
 /// est inférieur à 3 000 €.
+///
+/// Règle métier `R-ECH-07` du guide du développeur.
 pub(crate) const IS_ACOMPTE_DISPENSATION: Money = Money::from_cents(300_000);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -251,6 +253,8 @@ pub fn next_ca3_filing_from(
 
 /// Premier jour à partir duquel un exercice ne relève plus du régime simplifié de TVA.
 ///
+/// Règle métier `R-ECH-05` du guide du développeur.
+///
 /// L'art. 38 de la loi n° 2025-127 du 14 février 2025 (loi de finances pour 2025) supprime le
 /// régime simplifié d'imposition à compter du 1er janvier 2027 ; pour un exercice qui ne coïncide
 /// pas avec l'année civile, il prend fin à compter de l'exercice ouvert après le 31 décembre 2026
@@ -311,6 +315,8 @@ pub fn das2_due_on(fye: FiscalYearEnd, year: i32) -> Date {
 /// L'échéance du formulaire 2777 pour des dividendes mis en paiement à `paid_on` : le 15 du
 /// mois suivant, reporté au jour ouvré.
 ///
+/// Règle métier `R-IS-06` du guide du développeur.
+///
 /// # Panics
 ///
 /// Jamais en pratique : le 15 existe dans chaque mois.
@@ -324,6 +330,8 @@ pub fn dividends_2777_due_on(paid_on: Date) -> Date {
 
 /// Seuil de dispense des acomptes de TVA du régime simplifié : aucun acompte n'est dû si la TVA
 /// due au titre de l'exercice précédent est inférieure à 1 000 € (art. 287, 3 du CGI).
+///
+/// Règle métier `R-ECH-06` du guide du développeur.
 pub const VAT_INSTALMENT_DISPENSATION: Money = Money::from_cents(100_000);
 
 /// Un exercice relève-t-il encore du régime simplifié ? Oui s'il s'ouvre avant le

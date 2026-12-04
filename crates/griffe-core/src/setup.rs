@@ -202,6 +202,8 @@ pub fn setup_status(conn: &Connection) -> Result<SetupStatus, AppError> {
 /// Jour où ce coffre a commencé à être utilisé. Les échéances d'État antérieures ne sont pas
 /// des retards dans `Griffe` : c'est un rattrapage.
 ///
+/// Règle métier `R-ECH-01` du guide du développeur.
+///
 /// Ordre : `setup.created_on` s'il est posé, sinon la date du premier événement d'audit, sinon
 /// `today` (coffre encore vierge).
 ///

@@ -30,6 +30,8 @@ pub(crate) fn current_revision(
 /// l'appelant de le faire dans le même `UPDATE`/`DELETE` que sa propre mutation, pour que la
 /// vérification et l'écriture restent une seule opération atomique côté SQLite (la transaction
 /// `IMMEDIATE` de l'exécuteur fait le reste).
+///
+/// Règle métier `R-COF-04` du guide du développeur.
 pub(crate) fn require_revision(
     current: i64,
     expected: i64,

@@ -131,6 +131,8 @@ pub fn loss_carry_forward_ceiling(profit: Money) -> Money {
 /// plafond (art. 209 I al. 3 CGI). Un résultat nul ou déficitaire n'impute rien : le stock
 /// reste entier et le déficit de l'exercice s'y ajoutera (voir
 /// [`AccountingResult::losses_carried_forward`]).
+///
+/// Règle métier `R-IS-02` du guide du développeur.
 #[must_use]
 pub fn impute_prior_losses(result_before_tax: Money, available: Money) -> LossImputation {
     let available = available.max(Money::ZERO);
@@ -183,6 +185,8 @@ impl CarryBack {
 /// fraction imputée. Convention pour ventiler les distributions entre les deux fractions, que
 /// le 2039-SD laisse à l'entreprise : au prorata de chaque fraction dans le bénéfice.
 ///
+/// Règle métier `R-IS-03` du guide du développeur.
+///
 /// Exemple BOI-IS-DEF-20-10 § 210 : bénéfice 1 020 620 € (42 500 € à 15 %, 978 120 € à 25 %),
 /// déficit ≥ 1 M€ → 978 120 € imputés à 25 % (244 530 €) et 21 880 € à 15 % (3 282 €).
 ///
@@ -224,6 +228,8 @@ pub fn carry_back(deficit: Money, base: CarryBackBase) -> CarryBack {
 /// Impôt sur les sociétés d'un bénéfice, barème 2025+ : **15 %** jusqu'à 42 500 € (PME éligible —
 /// hypothèse : CA < 10 M€, capital entièrement libéré détenu ≥ 75 % par des personnes physiques,
 /// non vérifiée ici), **25 %** au-delà. Un résultat nul ou déficitaire ne produit aucun IS.
+///
+/// Règle métier `R-IS-01` du guide du développeur.
 ///
 /// # Panics
 ///

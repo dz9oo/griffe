@@ -1,0 +1,23 @@
+# Guide du développeur de Griffe (mdBook).
+#
+# Sources : `docs/guide/src/`. Le HTML se construit avec `just guide` dans
+# `target/guide/`, jamais dans `site/` ni dans le dépôt. Les liens vers l'API
+# visent `../api/` : `just doc` copie le rustdoc dans `target/api/`, à côté du
+# guide, comme le ferait une publication `/guide/` + `/api/`.
+
+[book]
+title = "Griffe — guide du développeur"
+language = "fr"
+src = "src"
+
+[build]
+build-dir = "../../target/guide"
+create-missing = false
+
+[output.html]
+# Adresse de publication prévue (GitHub Pages, sous-dossier `/guide/`). Ne sert
+# aujourd'hui qu'à la page 404 générée ; rien n'est publié.
+site-url = "/griffe/guide/"
+git-repository-url = "https://github.com/dz9oo/griffe"
+edit-url-template = "https://github.com/dz9oo/griffe/edit/master/docs/guide/{path}"
+no-section-label = true
