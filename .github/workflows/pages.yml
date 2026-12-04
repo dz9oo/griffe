@@ -6,11 +6,16 @@ on:
     branches: [master]
     paths:
       - "site/**"
+      - "docs/guide/**"
+      - "crates/**"
       - ".github/workflows/pages.yml"
-  # Une PR qui touche le site passe la même porte, sans rien publier.
+  # Une PR qui touche le site, le guide, l'API ou ce workflow passe la
+  # même porte, sans rien publier.
   pull_request:
     paths:
       - "site/**"
+      - "docs/guide/**"
+      - "crates/**"
       - ".github/workflows/pages.yml"
 permissions:
   contents: read
@@ -29,8 +34,123 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y just
       - run: just site-check
+
+  # Guide mdbook + rustdoc, assemblés avec la vitrine. Joué aussi sur les PR.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - name: Libérer l'espace disque du runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/powershell \
+            /usr/share/swift /usr/local/.ghcup
+          df -h
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Installer mdbook 0.5.4
+        run: |
+          set -euo pipefail
+          version=0.5.4
+          archive="mdbook-v${version}-x86_64-unknown-linux-gnu.tar.gz"
+          url="https://github.com/rust-lang/mdBook/releases/download/v${version}/${archive}"
+          sha256="3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7"
+          curl --fail --show-error --location --retry 3 -o "$archive" "$url"
+          echo "${sha256}  ${archive}" | sha256sum --check --strict
+          mkdir -p "$HOME/.local/bin"
+          tar -xzf "$archive" -C "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/mdbook" --version
+          "$HOME/.local/bin/mdbook" --version | grep -F "0.5.4"
+      - name: Construire le guide
+        run: mdbook build docs/guide
+      - uses: DeterminateSystems/nix-installer-action@e50d5f73bfe71c2dd0aa4218de8f4afa59f8f81d # v16
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          cache-on-failure: true
+      - name: Construire l'API (rustdoc, y compris griffe-desktop)
+        run: nix develop --command just doc
+      - run: df -h
+      - name: Assembler l'artefact Pages
+        run: |
+          set -euo pipefail
+          test -f target/guide/index.html
+          test -d target/api
+          rm -rf target/pages
+          mkdir -p target/pages
+          cp -a site/. target/pages/
+          test -f target/pages/.nojekyll
+          mkdir -p target/pages/guide target/pages/api
+          cp -a target/guide/. target/pages/guide/
+          cp -a target/api/. target/pages/api/
+          if [ ! -f target/pages/api/index.html ]; then
+            liste="$(mktemp)"
+            while IFS= read -r dossier; do
+              case "$dossier" in
+                search.index|src|static.files|trait.impl|type.impl) continue ;;
+              esac
+              if [ -f "target/pages/api/${dossier}/index.html" ]; then
+                affiche="${dossier//_/-}"
+                printf '    <li><a href="%s/index.html">%s</a></li>\n' "$dossier" "$affiche" >> "$liste"
+              fi
+            done < <(find target/pages/api -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort)
+            if [ ! -s "$liste" ]; then
+              echo "aucune crate documentée dans target/pages/api" >&2
+              exit 1
+            fi
+            {
+              printf '%s\n' \
+                '<!DOCTYPE html>' \
+                '<html lang="fr">' \
+                '<head>' \
+                '  <meta charset="utf-8">' \
+                '  <meta name="viewport" content="width=device-width, initial-scale=1">' \
+                '  <title>Documentation de l’API — Griffe</title>' \
+                '  <style>' \
+                '    :root { color-scheme: light dark; }' \
+                '    body {' \
+                '      font-family: system-ui, sans-serif;' \
+                '      line-height: 1.5;' \
+                '      margin: 2rem auto;' \
+                '      max-width: 40rem;' \
+                '      padding: 0 1rem;' \
+                '    }' \
+                '    nav { margin-bottom: 2rem; }' \
+                '    nav a { margin-right: 1.25rem; }' \
+                '  </style>' \
+                '</head>' \
+                '<body>' \
+                '  <nav>' \
+                '    <a href="../">Vitrine</a>' \
+                '    <a href="../guide/">Guide</a>' \
+                '  </nav>' \
+                '  <h1>Documentation de l’API</h1>' \
+                '  <p>Crates du dépôt, telles que documentées par rustdoc.</p>' \
+                '  <ul>'
+              cat "$liste"
+              printf '%s\n' \
+                '  </ul>' \
+                '</body>' \
+                '</html>'
+            } > target/pages/api/index.html
+            rm -f "$liste"
+          fi
+          test -f target/pages/index.html
+          test -f target/pages/guide/index.html
+          test -f target/pages/api/index.html
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          path: target/pages
+
   deploy:
-    needs: site-check
+    needs:
+      - site-check
+      - build
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -41,9 +161,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
-        with:
-          path: site
       - id: deploy
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
