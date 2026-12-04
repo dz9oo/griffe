@@ -25,6 +25,7 @@ pub struct InvoiceTotals {
     pub total_ttc: Money,
 }
 
+/// Règle métier `R-TVA-01` du guide du développeur.
 #[must_use]
 pub fn compute_totals(lines: &[InvoiceLine]) -> InvoiceTotals {
     let subtotal_ht: Money = lines.iter().map(line_amount_ht).sum();
@@ -71,6 +72,7 @@ pub(super) struct CanonicalInvoice<'a> {
     pub credited_invoice_id: Option<String>,
 }
 
+/// Règle métier `R-FAC-03` du guide du développeur.
 #[must_use]
 pub(super) fn compute_invoice_hash(
     previous_hash: Option<&str>,

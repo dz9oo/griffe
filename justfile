@@ -124,3 +124,16 @@ site-check:
     grep -q 'body.is-open' site/app.css
     grep -q 'github.io/griffe' site/robots.txt
     grep -q 'github.io/griffe' site/sitemap.xml
+
+# Guide du développeur (mdBook) : sources dans docs/guide/, HTML dans target/guide/.
+# mdbook n'est pas dans le devShell : `cargo install mdbook --locked`, ou
+# `nix run nixpkgs#mdbook -- build docs/guide`. Hors de `just check`.
+guide:
+    mdbook build docs/guide
+
+# Documentation de l'API (rustdoc), copiée dans target/api/ à côté du guide.
+doc:
+    cargo doc --workspace --no-deps
+    rm -rf target/api
+    mkdir -p target
+    cp -r "${CARGO_TARGET_DIR:-target}/doc" target/api

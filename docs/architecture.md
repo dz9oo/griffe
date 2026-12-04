@@ -4,6 +4,8 @@ Griffe n’a **qu’une couche applicative**. CLI, serveur MCP et fenêtre deskt
 sont trois façades du même cœur. Cette page dit le *pourquoi* pour un humain.
 Les invariants que le code ne doit pas casser en silence sont dans
 [`AGENTS.md`](../AGENTS.md).
+La carte des modules et les concepts sont dans le guide du développeur,
+[`guide/`](./guide/src/concepts.md).
 
 ## Thèse
 

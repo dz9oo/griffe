@@ -70,6 +70,8 @@ pub struct ParsedMessage {
 }
 
 /// Nombre d'adresses tenues. Au-delà, la commande refuse.
+///
+/// Règle métier `R-COU-02` du guide du développeur.
 pub const KEPT_ADDRESS_CAP: usize = 16;
 
 /// En-têtes où une adresse tenue fait entrer le message. Pas `Reply-To`, pas `Sender`.
