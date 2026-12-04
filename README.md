@@ -170,6 +170,13 @@ just check
 cargo run -p griffe-desktop
 ```
 
+C’est l’amorce. Le cycle de travail complet (shell Nix, recettes `just`,
+ce que joue la CI, avant de pousser) est dans le guide du développeur,
+[`docs/guide/src/developper.md`](docs/guide/src/developper.md) ; les
+recettes pas à pas dans [`docs/guide/src/recettes.md`](docs/guide/src/recettes.md), la
+publication et la compatibilité des coffres dans
+[`docs/guide/src/maintenir.md`](docs/guide/src/maintenir.md).
+
 ## Architecture
 
 La fenêtre, la commande et l’agent ouvrent le même coffre et les mêmes

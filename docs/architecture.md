@@ -112,5 +112,6 @@ de la fenêtre et la session du trousseau restent distinctes.
 
 ## Crates
 
-La carte des crates et les invariants (facture immuable, coffre v3, Nix,
-tests, fiscal, UI Atelier) sont dans [`AGENTS.md`](../AGENTS.md).
+La carte des crates est dans le guide du développeur,
+[`guide/`](./guide/src/carte.md). Les invariants (facture immuable,
+coffre v3, Nix, tests, fiscal, UI Atelier) sont dans [`AGENTS.md`](../AGENTS.md).
