@@ -21,3 +21,7 @@ site-url = "/griffe/guide/"
 git-repository-url = "https://github.com/dz9oo/griffe"
 edit-url-template = "https://github.com/dz9oo/griffe/edit/master/docs/guide/{path}"
 no-section-label = true
+# Habillage aligné sur la vitrine (`site/app.css`) : un seul thème clair.
+additional-css = ["griffe.css"]
+default-theme = "light"
+preferred-dark-theme = "light"
