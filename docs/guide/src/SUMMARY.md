@@ -8,6 +8,11 @@
 - [Carte du dépôt](carte.md)
 - [Concepts](concepts.md)
 
+# Le produit
+
+- [Fonctionnalités](fonctionnalites.md)
+- [Interfaces](interfaces.md)
+
 # Règles métier
 
 - [Lire une règle](regles/index.md)
