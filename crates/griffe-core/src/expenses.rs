@@ -401,6 +401,8 @@ impl Command for ReconcileExpense {
 /// justificatif existant, un nouveau couple le remplace (fichier déjà copié par l'adaptateur),
 /// `None` le détache — sans jamais toucher au fichier archivé, qui est adressé par contenu et
 /// peut être partagé par une autre dépense.
+///
+/// Règle métier `R-BQ-04` du guide du développeur.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateExpense {
     pub id: ExpenseId,

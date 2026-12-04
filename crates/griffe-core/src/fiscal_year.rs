@@ -311,6 +311,8 @@ pub struct PriorChain {
 /// documentée), mais le parcours de clôture ([`crate::closing`]) la propose et signale une
 /// dotation insuffisante. Zéro sur un exercice déficitaire, ou sans capital connu quand la
 /// réserve est déjà au plafond ; sans capital connu, le vingtième plein.
+///
+/// Règle métier `R-IS-05` du guide du développeur.
 #[must_use]
 pub fn minimum_legal_reserve(
     net_result: Money,
@@ -464,6 +466,8 @@ pub fn previous_year(
 /// (déficits antérieurs de la chaîne imputés sur le bénéfice), le fige en snapshot, et
 /// enregistre la décision d'affectation en **projet** (non approuvé). Le report à nouveau
 /// résultant est `report antérieur + résultat net − réserve légale − dividendes`.
+///
+/// Règle métier `R-IS-04` du guide du développeur.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CloseFiscalYear {
     #[serde(with = "crate::domain::serde_date::date")]

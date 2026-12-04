@@ -19,6 +19,8 @@ fn conv_err(e: impl std::error::Error + Send + Sync + 'static) -> rusqlite::Erro
 /// Alloue le prochain numéro de facture pour `fiscal_year`, dans la transaction courante — un
 /// `UPSERT` atomique : sous concurrence, SQLite sérialise les écrivains, donc deux appels
 /// concurrents ne peuvent jamais lire la même valeur de départ.
+///
+/// Règle métier `R-FAC-01` du guide du développeur.
 pub(super) fn allocate_invoice_number(
     conn: &Connection,
     fiscal_year: i32,

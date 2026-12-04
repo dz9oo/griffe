@@ -414,6 +414,8 @@ fn normalize_kept(addresses: &[String]) -> Result<Vec<String>, AppError> {
 
 /// Images `http` et `https` des lettres reçues. `allowed` les charge.
 /// Les images jointes au message ne passent pas par ce réglage.
+///
+/// Règle métier `R-COU-01` du guide du développeur.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SetRemoteImages {
     pub allowed: bool,
@@ -764,6 +766,8 @@ impl AddressFault {
 }
 
 /// Retient la prochaine relance automatique de ce dossier.
+///
+/// Règle métier `R-COU-03` du guide du développeur.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HoldReply {
     pub opportunity_id: String,

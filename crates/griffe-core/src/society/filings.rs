@@ -34,6 +34,8 @@ pub struct DutyFiling {
 }
 
 /// Marque une occurrence comme déposée. Idempotent sur `(kind, period_key)`.
+///
+/// Règle métier `R-TVA-07` du guide du développeur.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MarkDutyFiled {
     pub kind: FiscalDeadlineKind,

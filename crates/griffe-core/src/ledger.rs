@@ -788,6 +788,8 @@ pub(crate) fn service_sale_entry(
 
 /// Part de TVA qui passe de 445881 à 445710 pour cet encaissement.
 ///
+/// Règle métier `R-TVA-02` du guide du développeur.
+///
 /// `pending_vat × collected / ttc_still_due`, division entière vers zéro
 /// ([`Money::scale`]). Le dernier encaissement qui solde la facture prend le
 /// reste, pour que la somme des parts égale la TVA de la facture. CGI art.
