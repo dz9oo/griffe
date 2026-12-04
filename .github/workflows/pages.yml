@@ -7,6 +7,7 @@ on:
     paths:
       - "site/**"
       - "docs/guide/**"
+      - "docs/api/**"
       - "crates/**"
       - ".github/workflows/pages.yml"
   # Une PR qui touche le site, le guide, l'API ou ce workflow passe la
@@ -15,6 +16,7 @@ on:
     paths:
       - "site/**"
       - "docs/guide/**"
+      - "docs/api/**"
       - "crates/**"
       - ".github/workflows/pages.yml"
 permissions:
@@ -88,58 +90,32 @@ jobs:
           mkdir -p target/pages/guide target/pages/api
           cp -a target/guide/. target/pages/guide/
           cp -a target/api/. target/pages/api/
-          if [ ! -f target/pages/api/index.html ]; then
-            liste="$(mktemp)"
-            while IFS= read -r dossier; do
-              case "$dossier" in
-                search.index|src|static.files|trait.impl|type.impl) continue ;;
-              esac
-              if [ -f "target/pages/api/${dossier}/index.html" ]; then
-                affiche="${dossier//_/-}"
-                printf '    <li><a href="%s/index.html">%s</a></li>\n' "$dossier" "$affiche" >> "$liste"
-              fi
-            done < <(find target/pages/api -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort)
-            if [ ! -s "$liste" ]; then
-              echo "aucune crate documentée dans target/pages/api" >&2
-              exit 1
+          # Accueil de /api/ : gabarit du dépôt (docs/api/). Il remplace tout
+          # index.html que rustdoc aurait écrit à la racine du dossier.
+          test -f docs/api/index.html
+          test -f docs/api/api.css
+          cp docs/api/index.html target/pages/api/index.html
+          cp docs/api/api.css target/pages/api/api.css
+          # Chaque lien de crate du gabarit mène à une page rustdoc réelle, et
+          # chaque crate documentée par rustdoc est présentée dans le gabarit.
+          manque=0
+          while IFS= read -r lien; do
+            if [ ! -f "target/pages/api/${lien}" ]; then
+              echo "lien de docs/api/index.html sans page rustdoc : ${lien}" >&2
+              manque=1
             fi
-            {
-              printf '%s\n' \
-                '<!DOCTYPE html>' \
-                '<html lang="fr">' \
-                '<head>' \
-                '  <meta charset="utf-8">' \
-                '  <meta name="viewport" content="width=device-width, initial-scale=1">' \
-                '  <title>Documentation de l’API — Griffe</title>' \
-                '  <style>' \
-                '    :root { color-scheme: light dark; }' \
-                '    body {' \
-                '      font-family: system-ui, sans-serif;' \
-                '      line-height: 1.5;' \
-                '      margin: 2rem auto;' \
-                '      max-width: 40rem;' \
-                '      padding: 0 1rem;' \
-                '    }' \
-                '    nav { margin-bottom: 2rem; }' \
-                '    nav a { margin-right: 1.25rem; }' \
-                '  </style>' \
-                '</head>' \
-                '<body>' \
-                '  <nav>' \
-                '    <a href="../">Vitrine</a>' \
-                '    <a href="../guide/">Guide</a>' \
-                '  </nav>' \
-                '  <h1>Documentation de l’API</h1>' \
-                '  <p>Crates du dépôt, telles que documentées par rustdoc.</p>' \
-                '  <ul>'
-              cat "$liste"
-              printf '%s\n' \
-                '  </ul>' \
-                '</body>' \
-                '</html>'
-            } > target/pages/api/index.html
-            rm -f "$liste"
-          fi
+          done < <(grep -o 'href="[A-Za-z0-9_]*/index.html"' docs/api/index.html | sed 's/^href="//; s/"$//' | LC_ALL=C sort -u)
+          while IFS= read -r dossier; do
+            case "$dossier" in
+              search.index|src|static.files|trait.impl|type.impl) continue ;;
+            esac
+            if [ -f "target/pages/api/${dossier}/index.html" ] \
+              && ! grep -qF "href=\"${dossier}/index.html\"" docs/api/index.html; then
+              echo "crate documentée absente de docs/api/index.html : ${dossier}" >&2
+              manque=1
+            fi
+          done < <(find target/pages/api -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort)
+          test "$manque" -eq 0
           test -f target/pages/index.html
           test -f target/pages/guide/index.html
           test -f target/pages/api/index.html
