@@ -25,6 +25,10 @@
   - [Coffre et couche applicative](regles/coffre.md)
   - [Courrier](regles/courrier.md)
 
+# Les données
+
+- [Schéma du coffre](schema.md)
+
 # Référence
 
 - [Glossaire](glossaire.md)
