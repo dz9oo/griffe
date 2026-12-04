@@ -1,0 +1,238 @@
+/*
+ * Habillage du guide : couleurs et polices de la vitrine (`site/app.css`).
+ *
+ * CSS additionnel seulement : il se charge après le thème mdBook et ne change
+ * ni le HTML, ni la navigation. Les polices sont celles de la vitrine,
+ * publiées à la racine de Pages dans `/griffe/fonts/`. Le guide vit dans
+ * `/griffe/guide/` : depuis cette feuille, `../fonts/` mène donc au bon
+ * dossier. Aucune police n'est copiée ici, aucune ressource distante.
+ */
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/newsreader-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/newsreader-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/source-sans-3-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/source-sans-3-latin-600-normal.woff2") format("woff2");
+}
+
+:root {
+  --paper: #f1ebe0;
+  --paper-2: #e7dfd1;
+  --sheet: #fbf7f0;
+  --ink: #1c1814;
+  --ink-2: #5e574f;
+  --rule: #d0c6b4;
+  --seal: #9f3218;
+  --seal-deep: #7d2612;
+  --seal-soft: #f0d8cf;
+  --serif: "Newsreader", "Liberation Serif", serif;
+  --sans: "Source Sans 3", "Adwaita Sans", sans-serif;
+}
+
+/* Thème clair, le seul de la vitrine. Les mêmes jetons servent aussi quand le
+   JavaScript est coupé (`html:not(.js)`), même en préférence sombre. */
+.light,
+html:not(.js) {
+  --bg: var(--paper);
+  --fg: var(--ink);
+
+  --sidebar-bg: var(--paper-2);
+  --sidebar-fg: var(--ink);
+  --sidebar-non-existant: var(--ink-2);
+  --sidebar-active: var(--seal);
+  --sidebar-spacer: var(--rule);
+
+  --scrollbar: var(--ink-2);
+
+  --icons: var(--ink-2);
+  --icons-hover: var(--seal);
+
+  --links: var(--seal);
+
+  --inline-code-color: var(--seal-deep);
+
+  --theme-popup-bg: var(--sheet);
+  --theme-popup-border: var(--rule);
+  --theme-hover: var(--seal-soft);
+
+  --quote-bg: var(--sheet);
+  --quote-border: var(--rule);
+
+  --warning-border: var(--seal);
+
+  --table-border-color: var(--rule);
+  --table-header-bg: var(--paper-2);
+  --table-alternate-bg: var(--sheet);
+
+  --searchbar-border-color: var(--ink-2);
+  --searchbar-bg: var(--sheet);
+  --searchbar-fg: var(--ink);
+  --searchbar-shadow-color: var(--seal);
+  --searchresults-header-fg: var(--ink-2);
+  --searchresults-border-color: var(--rule);
+  --searchresults-li-bg: var(--seal-soft);
+  --search-mark-bg: var(--seal-soft);
+
+  --color-scheme: light;
+
+  --footnote-highlight: var(--seal);
+
+  --overlay-bg: rgba(28, 24, 20, 0.25);
+
+  --blockquote-note-color: var(--seal-deep);
+  --blockquote-tip-color: var(--seal-deep);
+  --blockquote-important-color: var(--seal-deep);
+  --blockquote-warning-color: var(--seal-deep);
+  --blockquote-caution-color: var(--seal-deep);
+
+  --sidebar-header-border-color: var(--seal);
+}
+
+/* Typographie : Source Sans 3 pour le texte, Newsreader pour les titres. */
+html {
+  font-family: var(--sans);
+  background-color: var(--paper);
+}
+body {
+  font-size: 1.7rem;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  background:
+    radial-gradient(880px 380px at 88% -8%, #f8f3ea, transparent 68%),
+    var(--paper);
+  background-repeat: no-repeat;
+}
+::selection { background: var(--seal-soft); }
+:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+
+.content main p,
+.content main li { line-height: 1.55; }
+
+.content h1,
+.content h2,
+.content h3,
+.content h4,
+.content h5,
+.content h6,
+.menu-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  color: var(--ink);
+}
+.content h1 {
+  font-style: italic;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-size: 4.4rem;
+  text-wrap: balance;
+}
+.content h2 {
+  letter-spacing: -0.02em;
+  font-size: 3rem;
+  padding-block-end: 0.2em;
+  border-block-end: 1px solid var(--rule);
+}
+.content h3 { font-size: 2.3rem; letter-spacing: -0.01em; }
+.content h4,
+.content h5,
+.content h6 { font-size: 1.9rem; font-style: italic; }
+.content a.header,
+.content a.header:link,
+.content a.header:visited { color: inherit; text-decoration: none; }
+.content a.header:hover { color: var(--seal); }
+
+.menu-title {
+  font-style: italic;
+  font-size: 2.4rem;
+  letter-spacing: -0.03em;
+}
+
+/* Liens et accents : le sceau, plus le bleu mdBook. */
+.content a:link,
+.content a:visited { color: var(--seal); }
+.content a:hover { color: var(--seal-deep); }
+.content strong { font-weight: 600; }
+
+/* Barre du haut et marge de navigation. */
+#mdbook-menu-bar {
+  background-color: rgba(241, 235, 224, 0.9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-block-end-color: var(--rule);
+}
+.sidebar {
+  border-inline-end: 1px solid var(--rule);
+}
+.sidebar .chapter li a { text-decoration: none; }
+.sidebar .chapter li a:hover { color: var(--seal); }
+.sidebar .chapter li a.active {
+  color: var(--seal);
+  font-weight: 600;
+}
+.nav-chapters:hover,
+.mobile-nav-chapters:hover { color: var(--seal); }
+
+/* Recherche. */
+#mdbook-searchbar {
+  font-family: var(--sans);
+  border-radius: 4px;
+}
+mark { color: inherit; }
+
+/* Code et citations sur la feuille de la vitrine. */
+pre > .hljs,
+pre code.hljs {
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+:not(pre) > .hljs,
+:not(pre) > code {
+  background: var(--sheet);
+  border-radius: 3px;
+}
+blockquote {
+  background-color: var(--sheet);
+  border-inline-start: 3px solid var(--seal);
+  border-block-start: 1px solid var(--rule);
+  border-block-end: 1px solid var(--rule);
+}
+.content hr { border-color: var(--rule); }
+
+/* Tableaux. */
+table { border-collapse: collapse; }
+table td,
+table th { border-color: var(--rule); }
+table thead th {
+  font-family: var(--sans);
+  font-weight: 600;
+  color: var(--ink);
+}
+table thead tr { border-color: var(--rule); }
+
+/* Pages à imprimer : le papier reste blanc. */
+@media print {
+  body { background: #fff; }
+}
