@@ -293,6 +293,7 @@ impl Store {
         Ok(store)
     }
 
+    /// Règle métier `R-COF-05` du guide du développeur.
     fn open_with_key(
         db_path: &Path,
         key: VaultKey,

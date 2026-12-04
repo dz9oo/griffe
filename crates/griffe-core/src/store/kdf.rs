@@ -687,6 +687,8 @@ fn write_fresh_v3(
 /// Réécrit un sidecar v1 en v2 en conservant le même sel et les mêmes paramètres — donc la même
 /// clé — après un déverrouillage réussi par passphrase. Écriture atomique.
 ///
+/// Règle métier `R-COF-06` du guide du développeur.
+///
 /// # Errors
 ///
 /// Une erreur d'IO si l'écriture échoue.

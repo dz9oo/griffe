@@ -239,6 +239,7 @@ const fn calendar_year_end_month(month: Month, periodicity: Ca3Periodicity) -> b
     }
 }
 
+/// Règle métier `R-TVA-05` du guide du développeur.
 const fn refund_min(calendar_year_end: bool) -> Money {
     if calendar_year_end {
         CA12_REFUND_THRESHOLD

@@ -1,6 +1,8 @@
 //! Parseur de commandes exposé en bibliothèque : la console de la GUI (lot 9) et le binaire
 //! `griffe` (ce crate) empruntent exactement le même chemin de code — [`run`] imprime sur
 //! stdout/stderr et renvoie un code de sortie, exactement ce qu'une console capture déjà.
+//!
+//! Le guide du développeur (`docs/guide/`, `just guide`) situe ce crate dans l'ensemble.
 
 mod asset;
 mod backup;
