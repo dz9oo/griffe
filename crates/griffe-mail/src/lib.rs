@@ -1,6 +1,8 @@
 //! Soumission SMTP, puis dépôt de la même lettre dans Envoyés.
 //! Seule crate qui connaît `lettre` et IMAP.
 //! Le cœur décide du moment et du texte ; ici on ouvre la liaison et on la referme.
+//!
+//! Le guide du développeur (`docs/guide/`, `just guide`) situe ce crate dans l'ensemble.
 
 mod hub;
 mod imap;
