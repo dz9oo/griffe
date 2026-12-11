@@ -5,6 +5,13 @@ on:
   pull_request:
 permissions:
   contents: read
+# Un nouveau commit sur la même PR annule le run précédent. Les runs de master
+# ont un groupe unique (run_id) : aucun commit de master n'est jamais annulé
+# ni remplacé dans la file. Les contextes requis `check` et `desktop`
+# (ruleset MasterProtect) gardent leurs noms.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   GRIFFE_NO_OPEN: "1"
   GRIFFE_TEST_KDF: "1"
