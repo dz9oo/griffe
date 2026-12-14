@@ -503,6 +503,13 @@ fn connect(endpoint: &ImapEndpoint) -> Result<Session, MailSubmitError> {
 fn tls_config() -> Result<Arc<ClientConfig>, MailSubmitError> {
     let mut roots = rustls::RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    // rustls 0.23.48 déprécie `ring::default_provider()` : ring n'offre pas de post-quantique.
+    // Choix assumé : rester sur ring. `lettre` (SMTP) l'impose déjà (feature `ring`), et le
+    // remplaçant recommandé, aws-lc-rs, ajouterait une seconde pile cryptographique et un
+    // build C (aws-lc-sys) à l'AppImage. Les versions TLS (1.2 et 1.3), les cipher suites et la
+    // vérification des certificats restent ceux d'avant. À réexaminer quand rustls retirera
+    // ring ou si le post-quantique devient nécessaire sur IMAP.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let config = ClientConfig::builder_with_provider(provider)
         .with_protocol_versions(&[&rustls::version::TLS13, &rustls::version::TLS12])
