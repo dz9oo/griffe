@@ -20,9 +20,18 @@ updates:
           - "wry"
           - "tao"
         update-types: [minor, patch]
+      # rusqlite et rusqlite_migration (donc libsqlite3-sys) montent ensemble : la
+      # migration épingle une version de rusqlite.
+      sqlite:
+        patterns:
+          - "rusqlite*"
+          - "libsqlite3-sys"
       cargo-mineures:
         patterns:
           - "*"
+        exclude-patterns:
+          - "rusqlite*"
+          - "libsqlite3-sys"
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
