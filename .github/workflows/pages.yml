@@ -82,8 +82,6 @@ jobs:
       - run: df -h
       - name: Assembler l'artefact Pages
         run: |
-          # Diagnostic temporaire (à retirer) : état de target/ avant l'assemblage.
-          ls -la target target/guide || true
           set -euo pipefail
           test -f target/guide/index.html
           test -d target/api
