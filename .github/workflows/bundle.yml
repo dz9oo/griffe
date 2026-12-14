@@ -27,7 +27,7 @@ jobs:
       # Le compilateur de la CI : `rust-toolchain.toml` dit « stable », et `flake.lock` le
       # résout. Sans cette version, le paquet prendrait le stable du jour de la release,
       # que la CI n'a jamais vu. Variable d'environnement : elle prime sur le fichier.
-      RUSTUP_TOOLCHAIN: "1.98.0"
+      RUSTUP_TOOLCHAIN: "1.100.1"
     steps:
       - name: Libérer l'espace disque du runner
         run: |
