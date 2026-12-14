@@ -22,7 +22,7 @@ shell-words = "1.1.1"
 time = { version = "0.3.55", features = ["formatting", "parsing", "macros"] }
 tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros", "sync", "net", "time"] }
 tower = "0.5.3"
-tower-http = { version = "0.6.11", features = ["catch-panic"] }
+tower-http = { version = "0.7.1", features = ["catch-panic"] }
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 
 [dev-dependencies]
