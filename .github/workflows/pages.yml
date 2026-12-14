@@ -69,17 +69,21 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/mdbook" --version
           "$HOME/.local/bin/mdbook" --version | grep -F "0.5.4"
-      - name: Construire le guide
-        run: mdbook build docs/guide
       - uses: DeterminateSystems/nix-installer-action@e50d5f73bfe71c2dd0aa4218de8f4afa59f8f81d # v16
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
         with:
           cache-on-failure: true
+      # Après rust-cache : la restauration partielle du cache vide target/, donc le guide
+      # doit être construit une fois le cache restauré.
+      - name: Construire le guide
+        run: mdbook build docs/guide
       - name: Construire l'API (rustdoc, y compris griffe-desktop)
         run: nix develop --command just doc
       - run: df -h
       - name: Assembler l'artefact Pages
         run: |
+          # Diagnostic temporaire (à retirer) : état de target/ avant l'assemblage.
+          ls -la target target/guide || true
           set -euo pipefail
           test -f target/guide/index.html
           test -d target/api
