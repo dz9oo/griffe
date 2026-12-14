@@ -1,3 +1,7 @@
+# Compilateur figé : la dernière stable publiée (Rust 1.100.1, 27/11/2026). Nix le résout par
+# le rust-overlay épinglé dans flake.lock ; rustup le lit tel quel. Monter de version = changer
+# ce numéro, `rust-version` du Cargo.toml racine, flake.lock (rust-overlay) et RUSTUP_TOOLCHAIN
+# de bundle.yml dans la même série de PR.
 [toolchain]
-channel = "stable"
+channel = "1.100.1"
 components = ["rustfmt", "clippy", "rust-src"]

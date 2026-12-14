@@ -69,8 +69,7 @@ fn dossier_row(document: &ExchangeDocument, outcome: &DossierOutcome) -> String 
         .dossiers
         .iter()
         .find(|dossier| dossier.origine.trim() == outcome.origine)
-        .map(|dossier| dossier.quoi.trim().to_string())
-        .unwrap_or_default();
+        .map_or_default(|dossier| dossier.quoi.trim().to_string());
     let mut line = if quoi.is_empty() {
         outcome.qui.clone()
     } else {

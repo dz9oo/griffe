@@ -114,8 +114,7 @@ pub fn derive_mission(quote: &Quote, started_on: Date) -> Result<Mission, QuoteE
         name: quote
             .lines
             .first()
-            .map(|l| l.description.clone())
-            .unwrap_or_default(),
+            .map_or_default(|l| l.description.clone()),
         kind,
         milestones,
         started_on,

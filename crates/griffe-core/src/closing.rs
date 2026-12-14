@@ -894,49 +894,45 @@ fn bank_step(
     }
     let reprises: Vec<&crate::domain::OpeningBalanceLine> = opening
         .filter(|o| o.opens_on == exercise.start())
-        .map(|o| {
+        .map_or_default(|o| {
             o.lines
                 .iter()
                 .filter(|l| is_third_party_account(&l.account))
                 .collect()
-        })
-        .unwrap_or_default();
+        });
 
     // Comptes de tiers repris encore ouverts au dernier jour (le grand livre exige un profil ;
     // sans lui, l'étape « profil » bloque déjà).
-    let still_open: Vec<String> = build_ledger(conn, exercise)
-        .ok()
-        .map(|ledger| {
-            ledger
-                .trial_balance()
-                .rows
-                .into_iter()
-                .filter(|r| {
-                    !r.balance.is_zero()
-                        && reprises.iter().any(|l| {
-                            l.account.as_str() == r.account.number && is_short_term_debt(&l.account)
-                        })
-                })
-                .map(|r| {
-                    format!(
-                        "{} {} {} ({})",
-                        r.account.number,
-                        r.account.label,
-                        if r.balance.is_negative() {
-                            -r.balance
-                        } else {
-                            r.balance
-                        },
-                        if r.balance.is_negative() {
-                            "créditeur"
-                        } else {
-                            "débiteur"
-                        }
-                    )
-                })
-                .collect()
-        })
-        .unwrap_or_default();
+    let still_open: Vec<String> = build_ledger(conn, exercise).ok().map_or_default(|ledger| {
+        ledger
+            .trial_balance()
+            .rows
+            .into_iter()
+            .filter(|r| {
+                !r.balance.is_zero()
+                    && reprises.iter().any(|l| {
+                        l.account.as_str() == r.account.number && is_short_term_debt(&l.account)
+                    })
+            })
+            .map(|r| {
+                format!(
+                    "{} {} {} ({})",
+                    r.account.number,
+                    r.account.label,
+                    if r.balance.is_negative() {
+                        -r.balance
+                    } else {
+                        r.balance
+                    },
+                    if r.balance.is_negative() {
+                        "créditeur"
+                    } else {
+                        "débiteur"
+                    }
+                )
+            })
+            .collect()
+    });
 
     let unmatched: Vec<_> = transactions.iter().filter(|t| !t.is_matched()).collect();
     let settled = transactions.iter().filter(|t| t.is_settled()).count();

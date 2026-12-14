@@ -423,8 +423,7 @@ impl LoadedSubject {
         );
         let display = contact
             .as_ref()
-            .map(|person| person.name.clone())
-            .unwrap_or_default();
+            .map_or_default(|person| person.name.clone());
         let mut ctx = TemplateContext {
             sujet: self.title.clone(),
             moi,
@@ -433,8 +432,7 @@ impl LoadedSubject {
             facture: self.invoice_number.clone().unwrap_or_default(),
             echeance: self
                 .invoice_due_on
-                .map(crate::domain::format_date_fr)
-                .unwrap_or_default(),
+                .map_or_default(crate::domain::format_date_fr),
             retard: self.cursor.days_until(self.today).map_or_else(
                 || "0".to_string(),
                 |days| days.saturating_neg().max(0).to_string(),
@@ -474,7 +472,7 @@ pub fn letter_speaker(conn: &Connection) -> Result<(String, String), AppError> {
         })
         .or_else(|| profile.as_ref().map(|profile| profile.name.clone()))
         .unwrap_or_default();
-    let societe = profile.map(|profile| profile.name).unwrap_or_default();
+    let societe = profile.map_or_default(|profile| profile.name);
     Ok((moi, societe))
 }
 

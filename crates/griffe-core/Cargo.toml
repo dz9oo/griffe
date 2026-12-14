@@ -2,6 +2,7 @@
 name = "griffe-core"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
 
@@ -11,6 +12,10 @@ unsafe_code = "forbid"
 [lints.clippy]
 all = { level = "warn", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
+# Nouveau lint pédantique de Clippy 1.100 : il réclame `assert_eq!(v, [] as [T; 0])` à la
+# place de `assert!(v.is_empty())`. La forme proposée est moins lisible dans les tests et
+# son seul gain (afficher la valeur en cas d'échec) ne vaut pas 54 réécritures.
+assert_is_empty = "allow"
 
 [dependencies]
 argon2 = "0.6.0"
