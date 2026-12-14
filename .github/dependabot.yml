@@ -1,0 +1,41 @@
+# Mises à jour hebdomadaires, regroupées pour limiter le bruit. Les montées majeures
+# arrivent seules : elles demandent une lecture du changelog.
+version: 2
+updates:
+  # Un seul Cargo.lock à la racine couvre tout le workspace (crates/*).
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    groups:
+      tauri:
+        patterns:
+          - "tauri*"
+          - "wry"
+          - "tao"
+        update-types: [minor, patch]
+      cargo-mineures:
+        patterns:
+          - "*"
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns:
+          - "*"
