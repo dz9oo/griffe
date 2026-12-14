@@ -319,8 +319,7 @@ pub fn entered_cycle_key(events: &[FollowUpEvent]) -> String {
         .iter()
         .rev()
         .find(|event| event.fact == FollowUpFact::CycleOpened)
-        .map(|event| event.id.to_string())
-        .unwrap_or_default()
+        .map_or_default(|event| event.id.to_string())
 }
 
 /// Dérive où l'on en est sur la série compilée du genre.
@@ -597,7 +596,7 @@ fn first_given(name: &str) -> String {
         return String::new();
     };
     if is_civility(first) {
-        parts.next().map(clean_token).unwrap_or_default()
+        parts.next().map_or_default(clean_token)
     } else {
         clean_token(first)
     }

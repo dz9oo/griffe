@@ -2265,18 +2265,13 @@ pub fn statement_history(
     let signed = needle.as_ref().map_or(0, |n| n.signed);
     let has_opposite = i64::from(needle.as_ref().is_some_and(|n| n.opposite.is_some()));
     let opposite = needle.as_ref().and_then(|n| n.opposite).unwrap_or(0);
-    let pattern = search.map(like_pattern).unwrap_or_default();
+    let pattern = search.map_or_default(like_pattern);
     let has_cursor = i64::from(request.before.is_some());
     let cursor_on = request
         .before
         .as_ref()
-        .map(|c| crate::domain::format_date(c.occurred_on))
-        .unwrap_or_default();
-    let cursor_id = request
-        .before
-        .as_ref()
-        .map(|c| c.id.to_string())
-        .unwrap_or_default();
+        .map_or_default(|c| crate::domain::format_date(c.occurred_on));
+    let cursor_id = request.before.as_ref().map_or_default(|c| c.id.to_string());
     let fetch = i64::try_from(limit + 1).map_err(|e| {
         AppError::Sqlite(rusqlite::Error::FromSqlConversionFailure(
             0,

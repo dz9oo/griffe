@@ -232,8 +232,7 @@ fn every_fiche_follows_the_template_and_has_a_unique_id() {
         let prefixes = CHAPTERS
             .iter()
             .find(|(chapter, _)| *chapter == fiche.chapter)
-            .map(|(_, prefixes)| *prefixes)
-            .unwrap_or_default();
+            .map_or_default(|(_, prefixes)| *prefixes);
         let ids = rule_ids(&fiche.id);
         if ids.len() != 1 || ids[0] != fiche.id {
             faults.push(format!(

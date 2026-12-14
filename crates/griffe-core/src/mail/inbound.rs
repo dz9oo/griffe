@@ -439,7 +439,7 @@ fn plain_and_html(parts: &[Part]) -> (String, Option<String>) {
         }
     }
     let html = html.map(|value| embed_cids(&value, parts));
-    let text = plain.unwrap_or_else(|| html.as_deref().map(html_to_text).unwrap_or_default());
+    let text = plain.unwrap_or_else(|| html.as_deref().map_or_default(html_to_text));
     (text, html)
 }
 
