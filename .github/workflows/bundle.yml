@@ -35,7 +35,7 @@ jobs:
             /opt/hostedtoolcache/CodeQL /usr/local/share/powershell \
             /usr/share/swift /usr/local/.ghcup
           df -h
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Dépendances FHS WebKit/GTK
         run: |
           sudo apt-get update
@@ -59,7 +59,7 @@ jobs:
           test -n "$flake"
           test "$flake" = "$RUSTUP_TOOLCHAIN"
           rustc --version | grep -q "^rustc ${RUSTUP_TOOLCHAIN} "
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           prefix-key: fhs-appimage
           cache-on-failure: true
@@ -210,13 +210,13 @@ jobs:
           cd "$staging"
           sha256sum "griffe-${ver}-x86_64-linux.tar.xz" | tee "griffe-${ver}-x86_64-linux.tar.xz.sha256"
           sha256sum -c "griffe-${ver}-x86_64-linux.tar.xz.sha256"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: griffe-linux-appimage
           path: |
             target/release/bundle/appimage/*.AppImage
             target/release/bundle/appimage/*.sha256
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: griffe-linux-native
           path: |
@@ -233,8 +233,8 @@ jobs:
       image: archlinux:base-devel@sha256:305558d2bce0b33170f7f7e4ee690633df4b1e0bdfd8194fe45a6545172319ce
       options: --privileged
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: griffe-linux-native
           path: native-tarball
@@ -244,13 +244,13 @@ jobs:
           GRIFFE_NATIVE_DIR: ${{ github.workspace }}/native-tarball
           GRIFFE_ARCH_OUT: ${{ github.workspace }}/arch-pkg
           GRIFFE_AUR_OUT: ${{ github.workspace }}/aur-src
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: griffe-linux-arch
           path: |
             arch-pkg/*.pkg.tar.zst
             arch-pkg/*.sha256
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: griffe-aur-src
           path: |
@@ -266,12 +266,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: minisign
         run: |
           sudo apt-get update
           sudo apt-get install -y minisign
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: griffe-linux-*
           path: release-staging
@@ -296,7 +296,7 @@ jobs:
       - name: Notes de version
         run: packaging/release-notes.sh "${GITHUB_REF_NAME}" > release-notes.md
       - name: GitHub Release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           body_path: release-notes.md
           files: publish/*
@@ -306,8 +306,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: griffe-aur-src
           path: aur-src
