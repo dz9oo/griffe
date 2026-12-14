@@ -2,6 +2,17 @@
 
 Ce qui change pour qui se sert de Griffe. Une section par version publiée.
 
+## 0.3.22
+
+- Le paquet embarque de nouveau Typst 0.15.1, intact : la facture et les pièces légales se compilent.
+- Un classeur piégé ne fait plus tomber l'import.
+- Le coffre embarque SQLCipher 4.20 sur SQLite 3.54.1.
+- La soumission SMTP ferme les failles connues de `lettre`.
+- Le serveur MCP borne son cache et ses réponses.
+- Aucune faille connue dans les dépendances. Les crates non maintenues que Tauri tirait encore, `unic-*` et `chrono`, quittent l'arbre.
+- Le guide du développeur et l'API sont publiés avec la vitrine.
+- Le coffre garde la même forme.
+
 ## 0.3.21
 
 - Dans Les réglages, la ligne Le fichier. On choisit un fichier déjà là, à côté du coffre. Griffe n'ouvre pas Notion.
