@@ -28,11 +28,12 @@ Le métier reste dans `griffe-core`. L’interface est en français.
 
 ## Setup
 
-    direnv allow    # ou : nix develop
+    mise install
     just check      # fmt, clippy, tests, licences
 
-Nix fournit Rust (voir `rust-toolchain.toml`), `cargo-nextest`, `typst`,
-`sqlcipher`, GTK/WebKit (Tauri).
+Mise fournit Rust (voir `rust-toolchain.toml` et `mise.toml`), `cargo-nextest`,
+`typst`, `just`. OpenSSL, `xmllint`, `minisign` et GTK/WebKit (Tauri) viennent
+du système. SQLCipher est compilé par la crate.
 
 ## Critère
 
@@ -41,9 +42,6 @@ recette en deux jobs, plus `just packaging-check` (pas de trousseau OS,
 `GRIFFE_NO_OPEN=1`, `GRIFFE_TEST_KDF=1`). Le tableau complet des contrôles
 est dans [`AGENTS.md`](AGENTS.md).
 Un push rouge brûle des minutes Actions après 10+ min de compilation.
-
-Pour un changement de schéma ou de crate visible par Nix :
-`nix flake check` après `git add` (Nix ne voit que l’index).
 
 ## Dépôt
 

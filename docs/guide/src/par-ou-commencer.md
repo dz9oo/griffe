@@ -4,16 +4,17 @@ Ce chapitre va de la machine nue à une fenêtre Griffe ouverte sur un coffre de
 
 ## L’environnement
 
-Le dépôt fournit un shell Nix (`flake.nix`). Avec `direnv` installé, `direnv allow` à la racine le charge à chaque entrée dans le dossier ; sinon `nix develop`.
+Le dépôt décrit ses outils dans `mise.toml`. Sur Omarchy, `mise activate` les charge en entrant dans le dossier. Ailleurs : `mise install` à la racine, ou `direnv allow` si le shell lit le `.envrc` (`use mise`).
 
-Le shell apporte :
+Mise apporte :
 
-- la toolchain Rust fixée par `rust-toolchain.toml`, résolue par `flake.lock` ;
+- la toolchain Rust fixée par `rust-toolchain.toml` (le même numéro que dans `mise.toml`) ;
 - `cargo-nextest`, `cargo-insta`, `cargo-deny`, `cargo-audit`, `cargo-machete`, `just` ;
-- `typst` (rendu des factures et des documents de clôture), `xmllint` (validation du XML CII), `minisign`, `sqlcipher` ;
-- les bibliothèques GTK et WebKit dont la fenêtre Tauri a besoin.
+- `typst` (rendu des factures et des documents de clôture).
 
-Il pose aussi trois variables :
+Les bibliothèques natives viennent du système : OpenSSL, `xmllint`, `minisign`, et pour la fenêtre GTK / WebKit. SQLCipher est compilé par la crate (`bundled-sqlcipher`).
+
+Mise pose aussi trois variables :
 
 | Variable | Effet |
 |---|---|
@@ -21,7 +22,7 @@ Il pose aussi trois variables :
 | `GRIFFE_NO_OPEN=1` | Un brouillon de relance `.eml` est écrit sans être ouvert par `xdg-open`. |
 | `CARGO_INCREMENTAL=0` | Évite que `target/debug/incremental` grossisse sans borne. |
 
-`mdbook`, qui construit ce guide, n’est pas dans le shell. Deux façons de l’obtenir sans toucher au dépôt : `cargo install mdbook --locked`, ou `nix run nixpkgs#mdbook -- build docs/guide`. `just check` n’en dépend pas.
+`mdbook`, qui construit ce guide, n’est pas dans `mise.toml`. On l’obtient avec `cargo install mdbook --locked`. `just check` n’en dépend pas.
 
 ## Vérifier que tout est vert
 

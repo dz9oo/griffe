@@ -1,5 +1,5 @@
-//! Rendu réel des documents de clôture par le vrai binaire `typst` (disponible dans le devShell
-//! Nix, comme pour `griffe-invoice`) — pas de mock : on vérifie qu'un PDF sort bien, y
+//! Rendu réel des documents de clôture par le vrai binaire `typst` (fourni par `mise.toml`,
+//! comme pour `griffe-invoice`) — pas de mock : on vérifie qu'un PDF sort bien, y
 //! compris avec des données hostiles au balisage Typst (guillemets, `#`, crochets) dans le nom
 //! de la société.
 

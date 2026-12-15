@@ -154,11 +154,9 @@ L’interface est en français. Pas de dashboard à tuiles, pas de sigle (CA3,
 
 ## Environnement et vérification
 
-`direnv allow` ou `nix develop`, puis `just check` vert avant de pousser.
-`nix flake check` n’est pas joué par la CI : lance-le avant de dire
-« terminé », après `git add` (Nix ne voit que les fichiers suivis). Une
-invocation longue de `nix develop -c …` peut être signalée « killed » alors
-que le processus continue : vérifie avec `ps -p`.
+`mise install` à la racine, puis `just check` vert avant de pousser.
+`mise activate` (déjà le cas sur Omarchy) charge `mise.toml` en entrant
+dans le dossier. La CI rejoue cette porte sans Nix.
 
 Le cycle de travail, les recettes `just` et ce que joue la CI :
 [`docs/guide/src/developper.md`](docs/guide/src/developper.md). Tests : pas
@@ -176,7 +174,7 @@ Ce qui ne s’oublie pas :
   `crates/griffe-core/src/store/migrations.rs` ; un fichier non enregistré
   n’est jamais appliqué.
 - Nouveau type de fichier inclus par `include_str!` / `include_bytes!` :
-  filtre `nonRustAssets` de `flake.nix`, sinon le build Nix ne le voit pas.
+  il est lu dans l’arbre de travail au moment de la compilation.
 - Geste visible dans l’interface : la lettre d’aide de
   `crates/griffe-web/src/views/aide/` change dans la même PR.
 - Sortie `--help`, `--json`, schéma MCP : snapshots `insta`,

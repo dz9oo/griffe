@@ -19,7 +19,7 @@ env:
   CARGO_INCREMENTAL: "0"
   NEXTEST_PROFILE: ci
 jobs:
-  # Hors fenêtre : Nix + target + WebKit sur le même SSD (~14 Gio) saturait
+  # Hors fenêtre : target + WebKit sur le même SSD (~14 Gio) saturait
   # le runner (`No space left on device` pendant `just check`).
   check:
     runs-on: ubuntu-latest
@@ -32,7 +32,14 @@ jobs:
             /usr/share/swift /usr/local/.ghcup
           df -h
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - name: Bibliothèques natives, sans WebKit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libssl-dev libxml2-utils minisign
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Composants Rust
+        run: rustup component add rustfmt clippy rust-src
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           cache-on-failure: true
@@ -40,17 +47,15 @@ jobs:
       # (c'est ainsi que l'aide `prospect reopen` est passée sur master).
       - name: Porte fmt, lint, machete, tests et audit
         run: |
-          nix develop --command bash -c '
-            set +e
-            status=0
-            just fmt-check || status=1
-            just lint || status=1
-            just unused || status=1
-            just test || status=1
-            just audit || status=1
-            just packaging-check || status=1
-            exit "$status"
-          '
+          set +e
+          status=0
+          just fmt-check || status=1
+          just lint || status=1
+          just unused || status=1
+          just test || status=1
+          just audit || status=1
+          just packaging-check || status=1
+          exit "$status"
       - run: df -h
 
   desktop:
@@ -64,9 +69,18 @@ jobs:
             /usr/share/swift /usr/local/.ghcup
           df -h
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - name: Bibliothèques Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libssl-dev \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Composants Rust
+        run: rustup component add rustfmt clippy rust-src
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           cache-on-failure: true
-      - run: nix develop --command just lint-desktop
+      - run: just lint-desktop
       - run: df -h
