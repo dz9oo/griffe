@@ -23,13 +23,12 @@ de l’argent, de la conformité, ou des données.
 deny+audit, puis clippy Tauri/`griffe-desktop`).
 La CI GitHub joue la même porte en deux jobs (tests sans fenêtre, puis
 clippy Tauri) pour tenir sur le SSD du runner, et y ajoute
-`just packaging-check`. Elle ne joue pas `nix flake check`. `just site-check`
+`just packaging-check`. `just site-check`
 tourne dans `pages.yml`, sur une PR qui touche `site/` et avant chaque publication.
-`nix flake check` avant de considérer un chantier terminé.
 
-Le devShell Nix (et `just test`) posent `GRIFFE_TEST_KDF=1` (Argon2id
+`mise.toml` (et `just test`) posent `GRIFFE_TEST_KDF=1` (Argon2id
 minimal, debug seulement) et `GRIFFE_NO_OPEN=1` (pas de `xdg-open`). Un
-`cargo nextest` lancé dans `nix develop` hérite de ces variables. Ne pas
+`cargo nextest` lancé dans le dossier, une fois Mise activé, hérite de ces variables. Ne pas
 les exporter dans un binaire `--release` : elles y sont ignorées pour le
 KDF, et `GRIFFE_NO_OPEN` y couperait l'ouverture du client mail.
 

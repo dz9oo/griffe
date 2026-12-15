@@ -1,0 +1,29 @@
+# Outils du dépôt. Monter une version : `mise up` ici, puis relire le diff.
+# Rust suit rust-toolchain.toml. Les deux numéros bougent ensemble, avec
+# rust-version du Cargo.toml racine et RUSTUP_TOOLCHAIN de bundle.yml.
+#
+# Bibliothèques natives, hors Mise :
+#   Arch   : base-devel, pkgconf, openssl, libxml2, minisign,
+#            webkit2gtk-4.1, gtk3, libsoup3, glib-networking, librsvg
+#   Ubuntu : build-essential, pkg-config, libssl-dev, libxml2-utils, minisign,
+#            et pour la fenêtre les paquets WebKit du workflow desktop.
+# SQLCipher est compilé par la crate (bundled-sqlcipher).
+
+[tools]
+rust = "1.100.1"
+just = "1.59.0"
+typst = "0.15.1"
+cargo-nextest = "0.9.152"
+cargo-deny = "0.22.3"
+cargo-audit = "0.23.0"
+cargo-insta = "1.49.0"
+"github:bnjbvr/cargo-machete" = "0.10.1"
+
+[env]
+RUST_BACKTRACE = "1"
+# Harness de test : honorés seulement en debug. Posés ici pour qu'un
+# `cargo nextest` nu ne paie pas Argon2 de prod ni n'ouvre xdg-open.
+GRIFFE_TEST_KDF = "1"
+GRIFFE_NO_OPEN = "1"
+# L'incrémental debug a gonflé target/debug/incremental à des dizaines de Gio.
+CARGO_INCREMENTAL = "0"

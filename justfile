@@ -21,16 +21,18 @@ lint-desktop:
 unused:
     cargo machete
 
-# Suite de tests complète (unitaires, intégration, snapshots).
-# --no-tests=warn : un workspace sans encore aucun test (lot 0) n'est pas un échec.
-# GRIFFE_NO_OPEN / GRIFFE_TEST_KDF : aussi posés par le devShell Nix ; répétés ici
-# pour qu'un `just test` hors direnv ne rouvre pas xdg-open ni ne paie Argon2 de prod.
+# GRIFFE_NO_OPEN, GRIFFE_TEST_KDF et CARGO_INCREMENTAL sont aussi dans mise.toml.
+# Suite de tests complète. --no-tests=warn : un workspace encore sans test n'échoue pas.
 test:
     GRIFFE_NO_OPEN=1 GRIFFE_TEST_KDF=1 CARGO_INCREMENTAL=0 cargo nextest run --workspace --no-tests=warn
 
 # Cache incrémental rustc (debug). Sans ça il grossit sans borne (dizaines de Gio).
 clean-incremental:
     rm -rf target/debug/incremental
+
+# Artefacts de compilation de ce dépôt. La prochaine compilation repart de zéro.
+clean:
+    cargo clean
 
 # Revue des licences et des CVE connues sur les dépendances.
 audit:
@@ -126,8 +128,8 @@ site-check:
     grep -q 'github.io/griffe' site/sitemap.xml
 
 # Guide du développeur (mdBook) : sources dans docs/guide/, HTML dans target/guide/.
-# mdbook n'est pas dans le devShell : `cargo install mdbook --locked`, ou
-# `nix run nixpkgs#mdbook -- build docs/guide`. Hors de `just check`.
+# mdbook n'est pas dans mise.toml : `cargo install mdbook --locked`.
+# Hors de `just check`.
 guide:
     mdbook build docs/guide
 

@@ -165,12 +165,12 @@ vit sur la GitHub Release, pas dans l’AUR.
 ### Depuis les sources
 
 ```bash
-nix develop
+mise install
 just check
 cargo run -p griffe-desktop
 ```
 
-C’est l’amorce. Le cycle de travail complet (shell Nix, recettes `just`,
+C’est l’amorce. Le cycle de travail complet (Mise, recettes `just`,
 ce que joue la CI, avant de pousser) est dans le guide du développeur,
 [`docs/guide/src/developper.md`](docs/guide/src/developper.md) ; les
 recettes pas à pas dans [`docs/guide/src/recettes.md`](docs/guide/src/recettes.md), la

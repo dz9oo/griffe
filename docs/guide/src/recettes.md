@@ -53,7 +53,7 @@ Une lecture est une fonction du cœur qui prend `&Connection` et ne passe pas pa
 4. Le fichier `_down.sql` défait exactement le fichier `_up.sql` : `down_migration_removes_every_table_created_by_up` redescend toutes les migrations.
 5. Ne modifiez jamais une migration déjà publiée : un coffre réel l’a déjà appliquée. On corrige par une migration nouvelle.
 
-Les fichiers `.sql` sont déjà vus par le build Nix (filtre `nonRustAssets` de `flake.nix`). Un type de fichier nouveau, inclus par `include_str!` ou `include_bytes!`, doit y être ajouté.
+Un fichier inclus par `include_str!` ou `include_bytes!` est lu dans l’arbre de travail au moment de la compilation. Il n’y a pas de liste à tenir à jour.
 
 ## Ajouter une échéance ou une règle datée
 

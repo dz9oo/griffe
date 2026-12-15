@@ -11,9 +11,8 @@ Le titre d’un commit est une phrase française au présent qui dit l’effet p
 ## Avant de pousser
 
 1. `just check` vert en local. La CI rejoue la même porte ; un push rouge coûte plus de dix minutes de compilation.
-2. Pour un changement que Nix doit voir (nouvelle crate, nouveau type de fichier inclus) : `git add`, puis `nix flake check`. Nix ne voit que les fichiers suivis par git.
-3. Une sortie `--help`, `--json` ou un schéma d’outil MCP a changé : `cargo insta review`, et la PR montre le snapshot mis à jour.
-4. Un geste visible dans la fenêtre a changé : la lettre d’aide de `crates/griffe-web/src/views/aide/` change dans la même PR.
+2. Une sortie `--help`, `--json` ou un schéma d’outil MCP a changé : `cargo insta review`, et la PR montre le snapshot mis à jour.
+3. Un geste visible dans la fenêtre a changé : la lettre d’aide de `crates/griffe-web/src/views/aide/` change dans la même PR.
 
 ## Les recettes `just`
 

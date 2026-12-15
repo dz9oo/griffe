@@ -69,7 +69,16 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/mdbook" --version
           "$HOME/.local/bin/mdbook" --version | grep -F "0.5.4"
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - name: Bibliothèques Tauri (rustdoc compile griffe-desktop)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libssl-dev \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - name: Composants Rust
+        run: rustup component add rustfmt clippy rust-src
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           cache-on-failure: true
@@ -78,7 +87,7 @@ jobs:
       - name: Construire le guide
         run: mdbook build docs/guide
       - name: Construire l'API (rustdoc, y compris griffe-desktop)
-        run: nix develop --command just doc
+        run: just doc
       - run: df -h
       - name: Assembler l'artefact Pages
         run: |

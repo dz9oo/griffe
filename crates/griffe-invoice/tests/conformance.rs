@@ -116,7 +116,7 @@ fn generated_cii_xml_validates_against_the_official_en16931_xsd() {
         .arg(&xsd_path)
         .arg(&xml_path)
         .output()
-        .expect("xmllint doit être disponible (voir flake.nix : libxml2)");
+        .expect("xmllint doit être disponible (voir mise.toml : libxml2 du système)");
 
     assert!(
         output.status.success(),
@@ -132,7 +132,7 @@ fn generated_pdf_is_a_valid_pdf_a3b_with_the_cii_xml_attached() {
     let co = company();
 
     let pdf_bytes = griffe_invoice::render_pdf(&inv, &cl, &co, Some(30))
-        .expect("typst doit être disponible (voir flake.nix)");
+        .expect("typst doit être disponible (voir mise.toml : typst)");
 
     // Assez petit pour être scanné tel quel : les métadonnées XMP et le flux `AttachmentBinaryObject`
     // sont écrits en clair par Typst (seul le flux `Contents` des pages est éventuellement compressé).
@@ -171,7 +171,7 @@ fn rendering_a_credit_note_produces_a_distinct_valid_pdf_a3b() {
     inv.credited_invoice_id = Some(InvoiceId::new());
 
     let pdf_bytes = griffe_invoice::render_pdf(&inv, &client(), &company(), None)
-        .expect("typst doit être disponible (voir flake.nix)");
+        .expect("typst doit être disponible (voir mise.toml : typst)");
 
     assert!(pdf_bytes.starts_with(b"%PDF-"));
     let pdf_text = String::from_utf8_lossy(&pdf_bytes);
