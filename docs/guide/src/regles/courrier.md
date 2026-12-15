@@ -31,3 +31,13 @@ Le courrier relève les lettres d’un compte, les range près de leur dossier e
 - **Tests** : `crates/griffe-core/src/mail/releve.rs` `a_reply_is_held_once_and_its_body_stays_out_of_the_audit`
 - **Limite connue** : aucune.
 - **Relu** : 3 décembre 2026, sur `f946fa80`.
+
+### R-COU-04 — L’envoi du jour ne poste jamais une lettre de prospection
+
+- **Énoncé** : activé, l’envoi du jour poste seul les relances d’impayé dont la date prévue est aujourd’hui. Une lettre d’une série de prospection ne part jamais seule : elle se prépare, s’arme et s’engage à la main.
+- **Conditions et exceptions** : le garde est dans le code, pas dans un réglage ; activer l’envoi du jour ne le lève pas. Une relance de prospection retenue puis relâchée reste un geste à la main.
+- **Source** : ADR-0007 du plan Griffe, condition 1 (15 décembre 2026).
+- **Code** : `crates/griffe-core/src/mail/store.rs` `sends_by_itself`, `enroll`, `mail_tick`
+- **Tests** : `crates/griffe-core/src/mail/mod.rs` `automatic_sending_leaves_every_prospect_series_to_the_hand`, `automatic_stays_off_and_skips_what_is_late`, `a_reply_holds_the_relance_until_it_is_released`
+- **Limite connue** : aucune.
+- **Relu** : 15 décembre 2026, sur `3fae7a31`.
