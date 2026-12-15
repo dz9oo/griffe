@@ -249,3 +249,78 @@ fn a_backup_of_a_migrated_vault_restores_with_readable_files() {
     .unwrap();
     assert_files_readable(&restored, &filename, "sauvegarde puis restauration");
 }
+
+fn opt_out_key(store: &Store) -> Vec<u8> {
+    store
+        .connection()
+        .query_row(
+            "SELECT secret FROM vault_secrets WHERE name = 'prospect_opt_out/v1'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap()
+}
+
+/// LOT-02 : la clé d'empreinte de la liste d'opposition vit dans la base, donc la copie de
+/// `rekey_in_place` l'emporte avec elle. Une opposition posée sur un coffre v2 reste reconnue
+/// après le passage en v3, après réouverture, dans la sauvegarde d'avant le changement et dans
+/// une sauvegarde puis restauration du coffre migré. Adresses fictives uniquement.
+#[test]
+fn the_opposition_key_follows_a_v2_vault_through_its_v3_migration_and_every_copy() {
+    use crate::app::{Actor, ExecutionContext, Executor, Outcome};
+    use crate::prospection::{OptOutSource, RecordOptOut, is_opted_out, opt_out_tag};
+
+    let db_path = temp_db_path("v2-opt-out");
+    let mut store = create_v2(&db_path, "old-fictive");
+    let key = opt_out_key(&store);
+    let command = RecordOptOut::for_address(
+        store.connection(),
+        "Camille.Riviere@example.com",
+        OptOutSource::Human,
+    )
+    .unwrap();
+    let human = ExecutionContext::new(Actor::Human, false);
+    assert!(matches!(
+        Executor::new(&mut store).execute(&command, &human).unwrap(),
+        Outcome::Applied(true)
+    ));
+    let tag = opt_out_tag(store.connection(), "camille.riviere@example.com").unwrap();
+
+    let report = change(&mut store, "old-fictive", "new-fictive");
+    assert!(report.reencrypted);
+    assert_eq!(kdf::read(&db_path).unwrap().unwrap().version(), 3);
+    assert_eq!(opt_out_key(&store), key, "même session");
+    assert!(is_opted_out(store.connection(), "<CAMILLE.RIVIERE@example.com>").unwrap());
+
+    drop(store);
+    let reopened = open(&db_path, "new-fictive").unwrap();
+    assert_eq!(opt_out_key(&reopened), key, "après réouverture");
+    assert_eq!(
+        opt_out_tag(reopened.connection(), "camille.riviere@example.com").unwrap(),
+        tag
+    );
+
+    let before = Store::restore_from(
+        &report.backup_path,
+        &temp_db_path("v2-opt-out-before"),
+        &Passphrase::from("old-fictive"),
+    )
+    .unwrap();
+    assert_eq!(
+        opt_out_key(&before),
+        key,
+        "sauvegarde d'avant le changement"
+    );
+    assert!(is_opted_out(before.connection(), "camille.riviere@example.com").unwrap());
+
+    let copy = temp_db_path("v2-opt-out-copy");
+    reopened.backup_to(&copy).unwrap();
+    let restored = Store::restore_from(
+        &copy,
+        &temp_db_path("v2-opt-out-restored"),
+        &Passphrase::from("new-fictive"),
+    )
+    .unwrap();
+    assert_eq!(opt_out_key(&restored), key, "sauvegarde puis restauration");
+    assert!(is_opted_out(restored.connection(), "camille.riviere@example.com").unwrap());
+}

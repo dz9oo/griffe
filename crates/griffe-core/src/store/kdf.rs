@@ -847,7 +847,7 @@ fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
 /// HMAC-SHA256 (RFC 2104), écrit ici plutôt que tiré de `hmac` : la version de `hmac`/`hkdf`
 /// disponible ne parle pas la même `digest` que le `sha2` 0.11 du dépôt, et vingt lignes
 /// vérifiées par un vecteur de test valent mieux qu'une seconde chaîne de crates cryptographiques.
-fn hmac_sha256(key: &[u8], data: &[u8]) -> [u8; 32] {
+pub(crate) fn hmac_sha256(key: &[u8], data: &[u8]) -> [u8; 32] {
     use sha2::Digest as _;
     const BLOCK: usize = 64;
     let mut key_block = [0u8; BLOCK];

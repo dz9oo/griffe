@@ -43,6 +43,12 @@ pub enum ProspectionError {
         "ce prospect est déjà un client (un devis ou une facture le référence) — modifiez-le depuis l'écran Clients"
     )]
     AlreadyAClient,
+
+    #[error("adresse illisible pour la liste d'opposition : il faut une adresse e-mail complète")]
+    OptOutAddressInvalid,
+
+    #[error("le coffre n'a pas de clé d'empreinte pour la liste d'opposition ; rouvrez-le")]
+    OptOutKeyMissing,
 }
 
 impl From<ProspectionError> for AppError {
