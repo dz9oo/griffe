@@ -324,7 +324,7 @@ fn markup(
             div class="reglages-card courrier-jour courrier-block" {
                 h3 class="panel-title" { "L'envoi du jour" }
                 p class="prose" {
-                    "Pendant que le coffre est ouvert, Griffe envoie les lettres dont la date prévue est aujourd'hui. Une lettre d'hier reste un geste à la main."
+                    "Pendant que le coffre est ouvert, Griffe envoie les relances d'impayé dont la date prévue est aujourd'hui. Une lettre d'hier reste un geste à la main, une lettre de prospection aussi."
                 }
                 p class="prose" { (auto_sentence(account.auto_send)) }
                 form hx-post="/societe/courrier/automatique" hx-target="#content" {
@@ -607,7 +607,7 @@ fn lede(account: &MailProfile) -> &'static str {
     if !account.ready {
         "Pas encore branché. Les brouillons continuent de s'ouvrir dans le client mail."
     } else if account.auto_send {
-        "Prêt, envoi du jour. Les lettres prévues aujourd'hui partent pendant que le coffre est ouvert."
+        "Prêt, envoi du jour. Les relances d'impayé prévues aujourd'hui partent pendant que le coffre est ouvert."
     } else {
         "Prêt, à la main. Envoyer, sur une lettre, la fait partir."
     }

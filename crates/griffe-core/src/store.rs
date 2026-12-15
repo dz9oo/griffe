@@ -51,6 +51,8 @@ pub use key::InMemoryKeyCache;
 pub use key::{KeyCache, OsKeyring};
 pub use secret::{Passphrase, VaultKey};
 
+pub(crate) use kdf::hmac_sha256;
+
 /// Âge au-delà duquel [`Store::auto_backup_if_stale`] écrit une nouvelle sauvegarde périodique
 /// (CLI `dispatch` et ouverture GUI). Sept jours, partagé pour que les adaptateurs ne
 /// divergent pas.
@@ -328,6 +330,7 @@ impl Store {
         migrations.to_latest(&mut conn)?;
         crate::journal::backfill_expense_payments(&mut conn)?;
         crate::journal::backfill_service_bookings(&mut conn)?;
+        crate::prospection::ensure_opt_out_key(&conn)?;
         tighten_permissions(db_path);
         let files_key = load_files_key(&conn, &key)?;
         Ok(Self {
@@ -1170,6 +1173,9 @@ fn create_from_empty_template(
                 _ => return Err(StoreError::VaultBusy),
             }
         }
+        // Un coffre neuf tire sa propre clé d'empreinte (liste d'opposition) : la copie du
+        // gabarit ne doit pas la partager entre coffres de test.
+        dest.execute("DELETE FROM vault_secrets", [])?;
         dest.close().map_err(|(_, e)| StoreError::from(e))?;
         Store::open_with_key(db_path, new_key, sidecar.vault_id)
     })()

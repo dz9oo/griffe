@@ -4,6 +4,7 @@
 
 mod commands;
 mod error;
+mod opt_out;
 mod queries;
 mod row;
 
@@ -14,6 +15,11 @@ pub use commands::{
     WinOpportunity,
 };
 pub use error::ProspectionError;
+pub(crate) use opt_out::ensure_opt_out_key;
+pub use opt_out::{
+    AddressTag, OptOutSource, RecordOptOut, WithdrawOptOut, is_opted_out,
+    normalize_opt_out_address, opt_out_tag,
+};
 pub use queries::{
     OpportunityFilter, OpportunityReferences, StageSummary, estimation_lines, interaction_by_id,
     late_actions, list_interactions, list_open_opportunities, list_opportunities,

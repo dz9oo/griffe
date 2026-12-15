@@ -978,6 +978,19 @@ pub(super) fn retry(
     )
 }
 
+/// Vrai si l'envoi du jour peut poster seul la relance de ce dossier.
+///
+/// Condition 1 de l'ADR-0007 (acceptée le 15/12/2026) : tant que la base légale de la prospection
+/// n'est pas confirmée, aucune série de prospection ne part sans un geste de l'utilisateur. Seules
+/// les relances de facture impayée partent seules ; une lettre de prospection se prépare, s'arme
+/// et s'engage à la main, comme une lettre en retard. Ce garde est dans le code et non dans un
+/// réglage : le lever demande une décision du mainteneur et une nouvelle version.
+///
+/// Règle métier `R-COU-04` du guide du développeur.
+pub(super) const fn sends_by_itself(subject: FollowUpSubject) -> bool {
+    matches!(subject, FollowUpSubject::Invoice(_))
+}
+
 pub(super) fn enroll(
     conn: &Connection,
     today: Date,
@@ -990,7 +1003,7 @@ pub(super) fn enroll(
     }
     let cards = follow_up_queue(conn, today)?;
     for card in cards {
-        if card.status != CardStatus::Due {
+        if card.status != CardStatus::Due || !sends_by_itself(card.subject) {
             continue;
         }
         let Some(to) = card.contact_email.filter(|value| !value.is_empty()) else {
@@ -1078,7 +1091,7 @@ fn follow_client_id(
 }
 
 /// Vrai si la relance de ce dossier est retenue, ou si l'adresse est en échec certain.
-fn departure_blocked(
+pub(super) fn departure_blocked(
     conn: &Connection,
     subject: FollowUpSubject,
     address: &str,
@@ -1433,7 +1446,7 @@ pub(super) fn mail_tick(
     let mut send = send_busy;
     if !send && account.auto_send && account.ready {
         for card in follow_up_queue(conn, today)? {
-            if card.status != CardStatus::Due {
+            if card.status != CardStatus::Due || !sends_by_itself(card.subject) {
                 continue;
             }
             if card.contact_email.as_ref().is_none_or(String::is_empty) {

@@ -73,7 +73,7 @@ pub(super) const COURRIER: Letter = Letter {
         "Deux feuilles : Clair, un ivoire, et Sauge, un vert pâle. Le choix est sous la lettre d'essai. Changer de feuille repeint la lettre telle qu'elle part.",
         "Votre fichier, s'il est là, apparaît à côté, avec la mention votre feuille. Lisible, on peut le choisir. Illisible, la ligne le dit, et la lettre reste sur Clair ou sur Sauge.",
         "Envoyer l'essai laisse cinq secondes. La fenêtre dit Courrier envoyé. Cela ne promet pas la boîte du destinataire.",
-        "L'envoi du jour est éteint. L'activer poste, coffre ouvert, les lettres dont la date prévue est aujourd'hui. Une lettre de la veille reste à envoyer à la main.",
+        "L'envoi du jour est éteint. L'activer poste, coffre ouvert, les relances d'impayé dont la date prévue est aujourd'hui. Une lettre de la veille reste à envoyer à la main, comme toute lettre de prospection.",
         "Les adresses disent ce que ce compte mélange. Rien n'est lu tant que le choix n'est pas gardé. On relève le reçu et l'envoyé de ces adresses. Pour la Mairie de Valvert, on tient l'adresse de la mairie et la sienne. Une lettre d'un autre expéditeur n'entre pas.",
         "Les autres lettres quittent le coffre. Elles ne sont pas effacées sur le serveur. Lire tout le compte est un second geste.",
         "La relève se règle ici : une minute, trois, quinze ou trente. Trois minutes, si on ne choisit pas. Elle tourne pendant que le coffre est ouvert.",

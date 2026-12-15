@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use super::{Passphrase, Store};
+use super::{Passphrase, Store, kdf};
 
 /// Passphrase des coffres de test (convention du dépôt, gabarit inclus).
 pub const PASSPHRASE: &str = "s3cret";
@@ -17,6 +17,30 @@ pub const PASSPHRASE: &str = "s3cret";
 pub fn test_store(label: &str) -> Store {
     Store::create(&temp_db_path(label), &Passphrase::from(PASSPHRASE))
         .unwrap_or_else(|e| panic!("impossible de créer le coffre de test `{label}`: {e}"))
+}
+
+/// Crée un coffre au format v1 des toutes premières versions (sidecar de 17 octets, clé dérivée
+/// de la phrase de passe), déjà migré, et rend son chemin. Pour les tests qui suivent un coffre à
+/// travers ses montées de format : la prochaine ouverture par phrase de passe le passe en v2.
+///
+/// # Panics
+///
+/// Si le disque refuse l'écriture du sidecar ou si l'ouverture échoue.
+#[must_use]
+pub fn legacy_v1_vault(label: &str, passphrase: &str) -> PathBuf {
+    let db_path = temp_db_path(label);
+    let mut sidecar = vec![1u8];
+    sidecar.extend_from_slice(&[5u8; kdf::SALT_LEN]);
+    std::fs::create_dir_all(db_path.parent().expect("dossier du coffre"))
+        .expect("dossier du coffre de test");
+    std::fs::write(kdf::sidecar_path(&db_path), &sidecar).expect("sidecar v1");
+    let v1 = kdf::read(&db_path)
+        .expect("sidecar v1 lisible")
+        .expect("sidecar v1 présent");
+    let key = kdf::derive_key(&Passphrase::from(passphrase), v1.salt(), v1.cost())
+        .expect("clé v1 dérivée");
+    drop(Store::open_with_key(&db_path, key, v1.vault_id.clone()).expect("coffre v1 créé"));
+    db_path
 }
 
 fn temp_db_path(label: &str) -> PathBuf {

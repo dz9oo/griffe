@@ -453,8 +453,9 @@ mod tests {
         take_copies, take_due, trial_letter,
     };
     use crate::app::{Actor, AppError, ExecutionContext, Executor, Outcome, recent_audit_entries};
+    use crate::billing::EmitInvoice;
     use crate::clients::{CreateClient, CreateContact, DeleteContact, UpdateClient, UpdateContact};
-    use crate::domain::{ClientId, FollowUpSubject, Money, Probability};
+    use crate::domain::{ClientId, FollowUpSubject, InvoiceLine, Money, Probability, VatRate};
     use crate::follow_up::SetFollowUpSender;
     use crate::mail::MailSecret;
     use crate::prospection::CreateOpportunity;
@@ -566,6 +567,64 @@ mod tests {
             Outcome::Applied(id) => FollowUpSubject::Opportunity(id),
             other => panic!("opportunité {other:?}"),
         }
+    }
+
+    /// Une facture impayée dont la première relance tombe le jour `due` : émise trente jours
+    /// avant, payable à trente jours. Rend le dossier et le client.
+    fn seed_unpaid(store: &mut crate::store::Store, due: Date) -> (FollowUpSubject, String) {
+        let client_id = match Executor::new(store)
+            .execute(
+                &CreateClient {
+                    name: format!("Acme {}", ClientId::new()),
+                    siren: None,
+                    vat_number: None,
+                    address: None,
+                },
+                &human(),
+            )
+            .unwrap()
+        {
+            Outcome::Applied(id) => id,
+            other => panic!("client {other:?}"),
+        };
+        Executor::new(store)
+            .execute(
+                &CreateContact {
+                    client_id,
+                    name: "Marie Curie".into(),
+                    email: Some("marie@acme.test".into()),
+                    phone: None,
+                    role: None,
+                    given_name: String::new(),
+                    family_name: String::new(),
+                    civility: None,
+                    structured: false,
+                },
+                &human(),
+            )
+            .unwrap();
+        let emitted = match Executor::new(store)
+            .execute(
+                &EmitInvoice {
+                    client_id,
+                    mission_id: None,
+                    lines: vec![InvoiceLine {
+                        description: "Audit".into(),
+                        quantity: 1.0,
+                        unit_price: Money::from_cents(120_000),
+                        vat_rate: VatRate::Standard,
+                    }],
+                    issued_on: due - Duration::days(30),
+                    payment_terms_days: 30,
+                },
+                &human(),
+            )
+            .unwrap()
+        {
+            Outcome::Applied(emitted) => emitted,
+            other => panic!("facture {other:?}"),
+        };
+        (FollowUpSubject::Invoice(emitted.id), client_id.to_string())
     }
 
     #[test]
@@ -1032,8 +1091,8 @@ mod tests {
         let mut store = test_store("mail-auto");
         let today = Date::from_calendar_date(2026, Month::September, 5).unwrap();
         save_ready(&mut store);
-        seed(&mut store, today);
-        seed(
+        seed_unpaid(&mut store, today);
+        seed_unpaid(
             &mut store,
             Date::from_calendar_date(2026, Month::September, 4).unwrap(),
         );
@@ -1063,6 +1122,67 @@ mod tests {
         record_deliveries(&mut store, &human(), today, &outcomes).unwrap();
         let again = take_due(&mut store, &human(), "fenetre", now, today, true).unwrap();
         assert!(again.is_none());
+    }
+
+    /// ADR-0007, condition 1 : l'envoi du jour ne prend jamais une série de prospection, même
+    /// activé par un humain et le jour prévu ; la relance d'impayé du même jour part.
+    #[test]
+    fn automatic_sending_leaves_every_prospect_series_to_the_hand() {
+        let mut store = test_store("mail-auto-prospect");
+        let today = Date::from_calendar_date(2026, Month::September, 5).unwrap();
+        save_ready(&mut store);
+        let prospect = seed(&mut store, today);
+        Executor::new(&mut store)
+            .execute(&SetAutomaticSend { enabled: true }, &human())
+            .unwrap();
+        let now = at(5, 9, 0, 0);
+        let card_is_due = |store: &crate::store::Store| {
+            crate::follow_up::follow_up_queue(store.connection(), today)
+                .unwrap()
+                .iter()
+                .any(|card| {
+                    card.subject == prospect && card.status == crate::follow_up::CardStatus::Due
+                })
+        };
+        assert!(card_is_due(&store), "la série est bien due aujourd'hui");
+        assert!(
+            !mail_tick(store.connection(), "fenetre", now, today, true)
+                .unwrap()
+                .send
+        );
+        assert!(
+            take_due(&mut store, &human(), "fenetre", now, today, true)
+                .unwrap()
+                .is_none()
+        );
+        assert!(card_is_due(&store), "la relance reste à faire à la main");
+
+        let (unpaid, _) = seed_unpaid(&mut store, today);
+        assert!(
+            mail_tick(store.connection(), "fenetre", now, today, true)
+                .unwrap()
+                .send
+        );
+        let batch = take_due(&mut store, &human(), "fenetre", now, today, true)
+            .unwrap()
+            .expect("la relance d'impayé");
+        assert_eq!(batch.letters.len(), 1);
+        let anchor = format!(
+            "invoice:{}",
+            match unpaid {
+                FollowUpSubject::Invoice(id) => id.to_string(),
+                FollowUpSubject::Opportunity(_) => unreachable!(),
+            }
+        );
+        let anchored: String = store
+            .connection()
+            .query_row(
+                "SELECT anchor FROM outbound_mail WHERE id = ?1",
+                [&batch.letters[0].id],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(anchored, anchor);
     }
 
     #[test]
@@ -1937,9 +2057,14 @@ mod tests {
         let mut store = test_store("mail-hold");
         save_ready(&mut store);
         let today = Date::from_calendar_date(2026, Month::September, 5).unwrap();
-        let FollowUpSubject::Opportunity(id) = seed(&mut store, today) else {
+        let subject = seed(&mut store, today);
+        let FollowUpSubject::Opportunity(id) = subject else {
             panic!("dossier");
         };
+        let blocked = |store: &crate::store::Store| {
+            super::store::departure_blocked(store.connection(), subject, "marie@acme.test").unwrap()
+        };
+        assert!(!blocked(&store));
         let held = Executor::new(&mut store).execute(
             &HoldReply {
                 opportunity_id: id.to_string(),
@@ -1947,6 +2072,7 @@ mod tests {
             &human(),
         );
         assert!(matches!(held, Ok(Outcome::Applied(()))));
+        assert!(blocked(&store));
         Executor::new(&mut store)
             .execute(&SetAutomaticSend { enabled: true }, &human())
             .unwrap();
@@ -1965,6 +2091,7 @@ mod tests {
             )
             .unwrap();
         assert!(matches!(pending, Outcome::PendingConfirmation(_)));
+        assert!(blocked(&store));
         Executor::new(&mut store)
             .execute(
                 &ReleaseReplyHold {
@@ -1973,11 +2100,14 @@ mod tests {
                 &human(),
             )
             .unwrap();
-        let batch = take_due(&mut store, &human(), "fenetre", now, today, true)
-            .unwrap()
-            .expect("relance");
-        assert_eq!(batch.letters.len(), 1);
-        assert_eq!(batch.letters[0].message.to_address, "marie@acme.test");
+        assert!(!blocked(&store));
+        // Relâchée, la relance de prospection redevient un geste à la main : l'envoi du jour ne
+        // la prend toujours pas (ADR-0007, condition 1).
+        assert!(
+            take_due(&mut store, &human(), "fenetre", now, today, true)
+                .unwrap()
+                .is_none()
+        );
     }
 
     fn mark_fault(store: &mut crate::store::Store, client_id: &str, status: AddressFault) {
@@ -2010,17 +2140,7 @@ mod tests {
         let mut store = test_store("mail-dead");
         save_ready(&mut store);
         let today = Date::from_calendar_date(2026, Month::September, 5).unwrap();
-        let FollowUpSubject::Opportunity(id) = seed(&mut store, today) else {
-            panic!("dossier");
-        };
-        let client_id: String = store
-            .connection()
-            .query_row(
-                "SELECT client_id FROM opportunities WHERE id = ?1",
-                [id.to_string()],
-                |row| row.get(0),
-            )
-            .unwrap();
+        let (_, client_id) = seed_unpaid(&mut store, today);
         mark_fault(&mut store, &client_id, AddressFault::Probable);
         mark_fault(&mut store, &client_id, AddressFault::Failed);
         mark_fault(&mut store, &client_id, AddressFault::Probable);

@@ -138,6 +138,8 @@ pub fn migrations() -> Migrations<'static> {
             .down(include_str!("migrations/0059_exchange_links_down.sql")),
         M::up(include_str!("migrations/0060_vault_files_key_up.sql"))
             .down(include_str!("migrations/0060_vault_files_key_down.sql")),
+        M::up(include_str!("migrations/0061_prospect_opt_outs_up.sql"))
+            .down(include_str!("migrations/0061_prospect_opt_outs_down.sql")),
     ])
 }
 
