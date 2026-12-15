@@ -1,4 +1,251 @@
-[... earlier output omitted: 248 lines, 10711 characters dropped from the start ...]
+//! Sidecar `<db>.kdf` : sel Argon2id, paramètres de coût, identifiant de coffre, et — selon le
+//! format — vérificateur de clé ou clé maître enveloppée. Trois formats coexistent sur disque :
+//!
+//! - **v1** (17 octets) — `[version=1][sel:16]`. Aucun identifiant de coffre propre (l'appelant
+//!   retombe sur le hash du chemin), aucun vérificateur, paramètres Argon2 câblés en dur
+//!   ([`Argon2Cost::LEGACY`]). La clé du coffre est la clé dérivée elle-même.
+//! - **v2** (77 octets) — `[version=2][vault_id:16][sel:16][m_cost:4][t_cost:4][p_cost:4]
+//!   [vérificateur:32]`, tout en little-endian. Un coffre supprimé puis recréé au même chemin
+//!   obtient un `vault_id` aléatoire neuf : l'ancienne entrée du trousseau, indexée sur cet id,
+//!   ne peut plus jamais être servie par erreur — c'est ce qui corrige la divergence
+//!   trousseau/sidecar de l'ancien format. Le vérificateur permet de rejeter une mauvaise
+//!   passphrase *avant* de toucher `SQLCipher`, y compris sur un coffre dont le fichier `.db`
+//!   serait vide ou absent de page chiffrée lisible — chose que la seule lecture SQL ne peut pas
+//!   garantir. La clé du coffre est là aussi la clé dérivée elle-même.
+//! - **v3** (133 octets, lot 24) — `[version=3][vault_id:16][sel:16][m_cost:4][t_cost:4]
+//!   [p_cost:4][key_id:16][nonce:24][clé_maître_enveloppée:48]`. Modèle LUKS : le coffre est
+//!   chiffré par une **clé maître aléatoire**, qui ne dérive d'aucune passphrase ; la passphrase
+//!   ne sert qu'à dériver (Argon2id) la clé d'enveloppement sous laquelle la clé maître est
+//!   scellée par XChaCha20-Poly1305, tout l'en-tête du fichier servant de données authentifiées.
+//!   Une mauvaise passphrase fait échouer le tag d'authentification — le rôle que le
+//!   vérificateur v2 jouait — et un changement de passphrase devient le ré-enveloppement de la
+//!   même clé maître sous un sel neuf : la réécriture atomique de ce seul fichier, sans jamais
+//!   ré-chiffrer la base. `key_id` (empreinte tronquée, à domaine séparé, de la clé maître) rend
+//!   une clé en cache dans le trousseau vérifiable contre le sidecar sans passphrase, comme le
+//!   vérificateur v2 le permettait.
+//!
+//! Un coffre v1 est migré vers v2 au premier déverrouillage réussi par passphrase, en conservant
+//! exactement le même sel et les mêmes paramètres : la clé dérivée ne change donc pas, aucun
+//! re-chiffrement `SQLCipher` n'est nécessaire. Un coffre v2, lui, ne migre vers v3 qu'au
+//! premier changement de passphrase — passer à une clé maître réellement aléatoire exige un
+//! re-chiffrement complet, que seul `passphrase change` (qui re-chiffre déjà) peut assumer ;
+//! jamais une migration silencieuse au déverrouillage.
+//!
+//! Un changement de passphrase **avec re-chiffrement** (v2 → v3, [`stage_rekey`]/
+//! [`commit_staged`]) passe par un sidecar en attente `<db>.kdf.new`, écrit et synchronisé sur
+//! disque *avant* que la base elle-même ne soit ré-chiffrée : si le process est interrompu entre
+//! la bascule de la base et celle du sidecar, les deux clés (ancienne et nouvelle) restent
+//! retrouvables sur disque, ce qui rend la reprise possible sans intervention (voir
+//! `Store::open_with_passphrase_with`). Un changement **sans re-chiffrement** (coffre déjà v3,
+//! [`Sidecar::rewrap`]) n'a pas besoin de ce mécanisme : un unique [`write_atomic`] suffit, il
+//! n'existe plus de fenêtre où base et sidecar pourraient diverger.
+
+use std::fs;
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+
+use argon2::{Algorithm, Argon2, Params, Version};
+use chacha20poly1305::aead::{Aead, Payload};
+use chacha20poly1305::{KeyInit, XChaCha20Poly1305, XNonce};
+use rand::Rng;
+use sha2::{Digest, Sha256};
+use subtle::ConstantTimeEq;
+use zeroize::Zeroize;
+
+use super::error::StoreError;
+use super::secret::{Passphrase, VaultKey};
+
+pub const SALT_LEN: usize = 16;
+pub const VAULT_ID_LEN: usize = 16;
+const VERIFIER_LEN: usize = 32;
+const KEY_ID_LEN: usize = 16;
+const NONCE_LEN: usize = 24;
+/// Clé maître (32) + tag Poly1305 (16).
+const WRAPPED_LEN: usize = VaultKey::LEN + 16;
+
+const V1_VERSION: u8 = 1;
+const V1_LEN: usize = 1 + SALT_LEN;
+
+const V2_VERSION: u8 = 2;
+const V2_LEN: usize = 1 + VAULT_ID_LEN + SALT_LEN + 4 + 4 + 4 + VERIFIER_LEN;
+
+const V3_VERSION: u8 = 3;
+/// Tout ce qui précède le nonce — c'est aussi, à l'octet près, l'AAD de l'enveloppe : un sidecar
+/// v3 dont l'en-tête aurait été altéré (identifiant, sel, coûts, `key_id`) fait échouer le tag
+/// d'authentification exactement comme une mauvaise passphrase.
+const V3_HEADER_LEN: usize = 1 + VAULT_ID_LEN + SALT_LEN + 4 + 4 + 4 + KEY_ID_LEN;
+const V3_LEN: usize = V3_HEADER_LEN + NONCE_LEN + WRAPPED_LEN;
+
+/// Coût Argon2id : mémoire (Kio), itérations, parallélisme. Les noms de champs reprennent la
+/// terminologie d'Argon2 elle-même (`m`/`t`/`p` cost) — les renommer perdrait en clarté pour qui
+/// connaît l'algorithme.
+#[allow(clippy::struct_field_names)]
+#[derive(Debug, Clone, Copy)]
+pub struct Argon2Cost {
+    pub m_cost: u32,
+    pub t_cost: u32,
+    pub p_cost: u32,
+}
+
+impl Argon2Cost {
+    /// Paramètres câblés en dur des coffres v1, jamais rejoués pour un coffre neuf mais toujours
+    /// lus depuis le sidecar : les coffres v1 existants continuent de s'ouvrir à l'identique.
+    pub const LEGACY: Self = Self {
+        m_cost: 19_456,
+        t_cost: 2,
+        p_cost: 1,
+    };
+
+    /// Paramètres des coffres créés désormais — recommandation OWASP de premier rang
+    /// (~64 Mio, 3 itérations). Stockés dans le sidecar : les relever à l'avenir ne cassera
+    /// jamais les coffres déjà créés, qui gardent les leurs.
+    pub const CURRENT: Self = Self {
+        m_cost: 65_536,
+        t_cost: 3,
+        p_cost: 1,
+    };
+
+    /// Coût de test : le minimum Argon2id valide. Un coffre de prod ne l'utilise jamais
+    /// (`for_new_vault` exige `GRIFFE_TEST_KDF` *et* un binaire debug). Sans ça, chaque
+    /// `Store::create` paie ~3 s / 64 Mio — 800 tests = une demi-heure.
+    pub const TEST: Self = Self {
+        m_cost: 32,
+        t_cost: 1,
+        p_cost: 1,
+    };
+
+    /// Coût d'un coffre neuf. En debug, `GRIFFE_TEST_KDF` sélectionne [`Self::TEST`].
+    /// Un binaire `--release` ignore le drapeau (un utilisateur ne peut pas affaiblir
+    /// l'Argon2id de prod en exportant une variable).
+    #[must_use]
+    pub fn for_new_vault() -> Self {
+        if test_harness() {
+            Self::TEST
+        } else {
+            Self::CURRENT
+        }
+    }
+
+    /// # Panics
+    ///
+    /// Ne panique jamais : `m_cost`/`t_cost`/`p_cost` proviennent soit des constantes ci-dessus,
+    /// soit d'un sidecar dont [`parse_sidecar`] a déjà validé les bornes via
+    /// [`validate_argon2_params`] avant de construire ce `Argon2Cost` — les deux sont donc
+    /// toujours des paramètres Argon2id valides et bornés.
+    fn build(self) -> Argon2<'static> {
+        let params = Params::new(self.m_cost, self.t_cost, self.p_cost, Some(VaultKey::LEN))
+            .expect("paramètres Argon2id déjà validés par validate_argon2_params");
+        Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
+    }
+}
+
+/// Harness de test : `GRIFFE_TEST_KDF` n'agit qu'en debug (même contrat que [`Argon2Cost::for_new_vault`]).
+#[must_use]
+pub(super) fn test_harness() -> bool {
+    cfg!(debug_assertions) && std::env::var_os("GRIFFE_TEST_KDF").is_some()
+}
+
+/// Plafond mémoire accepté pour un sidecar (en Kio) : 1 Gio. Très au-dessus du profil courant
+/// (64 Mio) — un utilisateur peut légitimement relever ses paramètres — mais loin de l'allocation
+/// délirante qui provoquerait un OOM.
+const MAX_M_COST_KIB: u32 = 1024 * 1024;
+
+/// Valide les paramètres Argon2id lus depuis un sidecar non fiable. Reproduit les invariants de
+/// `argon2::Params::new` (`t_cost >= 1`, `p_cost >= 1`, `m_cost >= 8 * p_cost`) et ajoute un
+/// plafond mémoire pour empêcher un déni de service par épuisement. `Err(())` = paramètre à
+/// rejeter comme corrompu.
+fn validate_argon2_params(m_cost: u32, t_cost: u32, p_cost: u32) -> Result<(), ()> {
+    if t_cost < 1 || p_cost < 1 {
+        return Err(());
+    }
+    // `saturating_mul` : `p_cost` vient d'un fichier non fiable, `8 * p_cost` pourrait déborder
+    // u32 (et paniquer sous `overflow-checks`) — la saturation le plafonne proprement à u32::MAX,
+    // ce qui fait échouer la comparaison suivante comme voulu.
+    let min_m_cost = p_cost.saturating_mul(8);
+    if m_cost < min_m_cost || m_cost > MAX_M_COST_KIB {
+        return Err(());
+    }
+    Ok(())
+}
+
+/// Sidecar chargé : sel, coût, identifiant de coffre, et corps propre au format — vérificateur
+/// de clé (v2), clé maître enveloppée (v3), ou rien (v1 pas encore migré).
+#[derive(Debug, Clone)]
+pub struct Sidecar {
+    pub vault_id: VaultId,
+    salt: [u8; SALT_LEN],
+    cost: Argon2Cost,
+    body: SidecarBody,
+}
+
+#[derive(Debug, Clone)]
+enum SidecarBody {
+    V1,
+    V2 {
+        verifier: [u8; VERIFIER_LEN],
+    },
+    V3 {
+        key_id: [u8; KEY_ID_LEN],
+        nonce: [u8; NONCE_LEN],
+        wrapped: [u8; WRAPPED_LEN],
+    },
+}
+
+/// Identifiant de compte trousseau. `V2` est un tirage aléatoire propre au sidecar ; `LegacyV1`
+/// reproduit l'ancien calcul (hash du chemin absolu) pour que les coffres v1 pas encore migrés
+/// retrouvent l'entrée déjà présente dans le trousseau d'un utilisateur existant.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VaultId {
+    V2([u8; VAULT_ID_LEN]),
+    LegacyV1(String),
+}
+
+impl VaultId {
+    #[must_use]
+    pub fn as_account(&self) -> String {
+        match self {
+            Self::V2(id) => format!("v2:{}", hex::encode(id)),
+            Self::LegacyV1(hash) => hash.clone(),
+        }
+    }
+
+    fn legacy_for(db_path: &Path) -> Self {
+        let absolute = std::path::absolute(db_path).unwrap_or_else(|_| db_path.to_path_buf());
+        let digest = Sha256::digest(absolute.to_string_lossy().as_bytes());
+        Self::LegacyV1(hex::encode(digest))
+    }
+}
+
+impl Sidecar {
+    #[must_use]
+    pub fn cost(&self) -> Argon2Cost {
+        self.cost
+    }
+
+    #[must_use]
+    pub fn salt(&self) -> &[u8; SALT_LEN] {
+        &self.salt
+    }
+
+    #[must_use]
+    pub fn is_legacy(&self) -> bool {
+        matches!(self.body, SidecarBody::V1)
+    }
+
+    /// Version du format sur disque — exposée par `vault status`.
+    #[must_use]
+    pub fn version(&self) -> u8 {
+        match self.body {
+            SidecarBody::V1 => V1_VERSION,
+            SidecarBody::V2 { .. } => V2_VERSION,
+            SidecarBody::V3 { .. } => V3_VERSION,
+        }
+    }
+
+    /// `true` si ce sidecar enveloppe une clé maître (v3) — le format où changer de passphrase
+    /// se fait par [`Self::rewrap`], sans jamais toucher la base.
+    #[must_use]
+    pub fn wraps_master_key(&self) -> bool {
         matches!(self.body, SidecarBody::V3 { .. })
     }
 

@@ -1,6 +1,12 @@
 # Nouveautés
 
-Ce qui change pour qui se sert de Griffe. Une section par version publiée.
+Ce qui change pour qui se sert de Griffe. Une section par version publiée, et Non publié pour ce qui attend la prochaine.
+
+## Non publié
+
+- L'envoi du jour ne poste plus que les relances d'impayé. Une lettre de prospection part toujours à la main.
+- Le coffre tient une liste d'opposition : une personne qui ne veut plus être sollicitée y reste, même si sa fiche est effacée. La liste ne garde pas l'adresse, seulement une empreinte propre au coffre. Elle n'a pas encore d'écran.
+- Ouvrir un coffre déjà créé avance son schéma. La version précédente ne peut plus l'ouvrir.
 
 ## 0.3.22
 
