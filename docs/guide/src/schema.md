@@ -15,6 +15,7 @@ Les tables sont groupées par domaine. La migration indiquée est celle qui cré
 | `audit_log` | `0002_app_layer` | journal d’audit, en ajout seul, chaîné par empreinte |
 | `idempotency_keys` | `0002_app_layer` | résultat d’une commande déjà appliquée sous une clé |
 | `pending_actions` | `0002_app_layer` | action déposée par un agent, en attente d’un humain |
+| `vault_files_key` | `0060_vault_files_key` | clé des justificatifs et du miroir, gardée au passage v2 → v3, une seule ligne |
 
 ### La société
 

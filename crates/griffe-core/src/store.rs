@@ -23,6 +23,8 @@
 //! [`Store::open_with_passphrase_with`].
 
 mod error;
+#[cfg(test)]
+mod files_key_tests;
 mod kdf;
 mod key;
 mod migrations;
@@ -37,8 +39,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
-use rusqlite::Connection;
 use rusqlite::backup::{Backup, StepResult};
+use rusqlite::{Connection, OptionalExtension as _};
 use subtle::ConstantTimeEq;
 use time::OffsetDateTime;
 use zeroize::Zeroize;
@@ -94,6 +96,10 @@ pub struct Store {
     conn: Connection,
     db_path: PathBuf,
     key: VaultKey,
+    /// Clé des fichiers qui accompagnent la base : justificatifs et miroir de la boîte. Égale à
+    /// `key` tant que la table `vault_files_key` est vide ; distincte après le passage v2 → v3,
+    /// qui change la clé de la base mais pas celle de ces fichiers (LOT-17).
+    files_key: VaultKey,
     vault_id: kdf::VaultId,
 }
 
@@ -315,17 +321,20 @@ impl Store {
                 let backups = db_path.with_file_name("backups");
                 let stamp = timestamp_now()?;
                 let dest = backups.join(format!("pre-migrate-{stamp}.db"));
-                write_vault_copy(&conn, &key, db_path, &dest)?;
+                let files_key = load_files_key(&conn, &key)?;
+                write_vault_copy(&conn, &key, &files_key, db_path, &dest)?;
             }
         }
         migrations.to_latest(&mut conn)?;
         crate::journal::backfill_expense_payments(&mut conn)?;
         crate::journal::backfill_service_bookings(&mut conn)?;
         tighten_permissions(db_path);
+        let files_key = load_files_key(&conn, &key)?;
         Ok(Self {
             conn,
             db_path: db_path.to_path_buf(),
             key,
+            files_key,
             vault_id,
         })
     }
@@ -491,7 +500,13 @@ impl Store {
     ///
     /// Retourne une erreur si l'écriture du fichier de sauvegarde ou son chiffrement échoue.
     pub fn backup_to(&self, dest_db_path: &Path) -> Result<(), StoreError> {
-        write_vault_copy(&self.conn, &self.key, &self.db_path, dest_db_path)
+        write_vault_copy(
+            &self.conn,
+            &self.key,
+            &self.files_key,
+            &self.db_path,
+            dest_db_path,
+        )
     }
 
     /// Restaure une sauvegarde produite par [`Self::backup_to`] : copie le fichier de
@@ -769,6 +784,10 @@ impl Store {
                 _ => return Err(StoreError::VaultBusy),
             }
             drop(backup);
+            // Les justificatifs et le miroir restent chiffrés sous leur clé actuelle : elle entre
+            // dans la copie, donc change de clé avec la base au même point de commit (le sidecar).
+            // Aucun fichier hors base n'est réécrit, il n'y a rien à migrer à moitié.
+            store_files_key(&dest, &self.files_key)?;
             dest.execute_batch("PRAGMA foreign_keys = ON;")?;
             tighten_permissions(rekeyed_path);
             dest.close().map_err(|(_, e)| StoreError::from(e))?;
@@ -799,9 +818,11 @@ impl Store {
         crate::journal::backfill_expense_payments(&mut conn)?;
         crate::journal::backfill_service_bookings(&mut conn)?;
         tighten_permissions(&self.db_path);
+        let files_key = load_files_key(&conn, &new_key)?;
 
         self.conn = conn;
         self.key = new_key;
+        self.files_key = files_key;
         // `vault_id` est inchangé (c'est l'identité du coffre, pas de la clé) : le compte du
         // trousseau reste le même, donc `forget` retrouve bien la session à purger.
         let _ = cache.forget(&self.vault_id.as_account());
@@ -827,11 +848,15 @@ impl Store {
     /// coffre chiffré » du README, étendue à ce qui l'accompagne. Jamais la clé maître elle-même
     /// : un fichier de pièce compromis ne doit rien dire de la base.
     ///
+    /// La clé source est celle des fichiers du coffre : la clé maître, sauf après le passage
+    /// v2 → v3, qui garde l'ancienne dans la base (table `vault_files_key`, LOT-17) pour que
+    /// les pièces déjà archivées restent lisibles sans être réécrites.
+    ///
     #[must_use]
     pub fn receipts_key(&self) -> VaultKey {
         VaultKey::new(kdf::hkdf_sha256(
             b"freeflow/receipts/v1",
-            self.key.as_bytes(),
+            self.files_key.as_bytes(),
             b"receipts",
         ))
     }
@@ -850,7 +875,10 @@ impl Store {
     ///
     /// Le fichier ne s'ouvre pas, ou sa clé ne le lit pas.
     pub fn open_mailbox(&self) -> Result<crate::mailbox::Mailbox, StoreError> {
-        crate::mailbox::Mailbox::open(&crate::mailbox::mailbox_file(&self.db_path), &self.key)
+        crate::mailbox::Mailbox::open(
+            &crate::mailbox::mailbox_file(&self.db_path),
+            &self.files_key,
+        )
     }
 
     /// Accès mutable à la connexion sous-jacente, pour les écritures.
@@ -903,6 +931,7 @@ fn rekeyed_path(db_path: &Path) -> PathBuf {
 fn write_vault_copy(
     src_conn: &Connection,
     key: &VaultKey,
+    files_key: &VaultKey,
     src_db: &Path,
     dest_db: &Path,
 ) -> Result<(), StoreError> {
@@ -924,8 +953,47 @@ fn write_vault_copy(
     backup.run_to_completion(16, Duration::from_millis(250), None)?;
     fs::copy(kdf::sidecar_path(src_db), kdf::sidecar_path(dest_db))?;
     copy_receipts_sidecar(src_db, dest_db)?;
-    copy_mailbox(src_db, dest_db, key)?;
+    copy_mailbox(src_db, dest_db, files_key)?;
     tighten_permissions(dest_db);
+    Ok(())
+}
+
+/// La clé des justificatifs et du miroir : celle de la table `vault_files_key` si le coffre en
+/// garde une (passage v2 → v3), sinon la clé de la base. Une base pas encore migrée jusqu'à
+/// cette table (copie `pre-migrate`) n'a pas pu en écrire : c'est la clé de la base.
+fn load_files_key(conn: &Connection, key: &VaultKey) -> Result<VaultKey, StoreError> {
+    let has_table: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'vault_files_key')",
+        [],
+        |row| row.get(0),
+    )?;
+    if !has_table {
+        return Ok(key.clone());
+    }
+    let stored: Option<Vec<u8>> = conn
+        .query_row("SELECT key FROM vault_files_key WHERE id = 1", [], |row| {
+            row.get(0)
+        })
+        .optional()?;
+    let Some(mut bytes) = stored else {
+        return Ok(key.clone());
+    };
+    let files_key = <[u8; VaultKey::LEN]>::try_from(bytes.as_slice())
+        .map(VaultKey::new)
+        .map_err(|_| {
+            StoreError::KeyDerivation("clé des justificatifs de longueur inattendue".to_string())
+        });
+    bytes.zeroize();
+    files_key
+}
+
+/// Écrit la clé des justificatifs et du miroir dans `conn`. Une ligne déjà présente est la même
+/// clé (elle ne change jamais une fois écrite) : elle est gardée.
+fn store_files_key(conn: &Connection, files_key: &VaultKey) -> Result<(), StoreError> {
+    conn.execute(
+        "INSERT INTO vault_files_key (id, key) VALUES (1, ?1) ON CONFLICT(id) DO NOTHING",
+        [files_key.as_bytes().as_slice()],
+    )?;
     Ok(())
 }
 
