@@ -15,6 +15,7 @@ Les tables sont groupées par domaine. La migration indiquée est celle qui cré
 | `audit_log` | `0002_app_layer` | journal d’audit, en ajout seul, chaîné par empreinte |
 | `idempotency_keys` | `0002_app_layer` | résultat d’une commande déjà appliquée sous une clé |
 | `pending_actions` | `0002_app_layer` | action déposée par un agent, en attente d’un humain |
+| `vault_secrets` | `0061_prospect_opt_outs` | secrets tirés au hasard et gardés dans le coffre, dont la clé d’empreinte de la liste d’opposition |
 
 ### La société
 
@@ -81,6 +82,7 @@ Les tables sont groupées par domaine. La migration indiquée est celle qui cré
 | `prospect_series_steps` | `0037_prospect_series` | moments d’une série figée |
 | `prospect_genres` | `0038_prospect_genres` | genres de phrases |
 | `prospect_genre_words` | `0038_prospect_genres` | mots propres à un genre |
+| `prospect_opt_outs` | `0061_prospect_opt_outs` | liste d’opposition, empreintes d’adresse seulement |
 
 ### Courrier
 

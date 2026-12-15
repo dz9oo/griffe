@@ -136,6 +136,8 @@ pub fn migrations() -> Migrations<'static> {
             .down(include_str!("migrations/0058_block_remote_down.sql")),
         M::up(include_str!("migrations/0059_exchange_links_up.sql"))
             .down(include_str!("migrations/0059_exchange_links_down.sql")),
+        M::up(include_str!("migrations/0061_prospect_opt_outs_up.sql"))
+            .down(include_str!("migrations/0061_prospect_opt_outs_down.sql")),
     ])
 }
 

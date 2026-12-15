@@ -31,3 +31,13 @@ Une relance est une lettre préparée par Griffe, à une date que la série calc
 - **Tests** : `crates/griffe-core/src/domain/follow_up.rs` `snooze_in_days_counts_from_today_and_refuses_outside_one_to_366`, `snooze_next_monday_is_strictly_after_today`, `snoozing_does_not_advance_and_overrides_the_due_date` ; `crates/griffe-core/src/follow_up.rs` `snooze_keeps_the_step_and_moves_the_date`
 - **Limite connue** : aucune.
 - **Relu** : 3 décembre 2026, sur `f946fa80`.
+
+### R-REL-04 — Une opposition à la prospection se garde en empreinte, jamais en clair
+
+- **Énoncé** : une personne qui s’oppose à la prospection entre dans la liste d’opposition et y reste, même si sa fiche est effacée. La liste ne garde que l’empreinte HMAC-SHA256 de l’adresse normalisée, la source (à la main ou tirée d’une réponse) et la date. La clé d’empreinte est un secret de 32 octets tiré une fois par coffre et gardé dans la base chiffrée : elle reste la même après une montée de format, un changement de phrase de passe, une sauvegarde et une restauration.
+- **Conditions et exceptions** : l’adresse est normalisée avant l’empreinte : espaces aux bouts, préfixe `mailto:` et chevrons retirés, puis tout en minuscules. Une adresse sans un seul @, sans domaine pointé ou avec un espace est refusée. Inscrire une opposition ne demande pas de confirmation ; un agent ne la retire jamais sans validation humaine. Les commandes portent l’empreinte, pas l’adresse, pour que le journal d’audit ne la contienne pas.
+- **Source** : RGPD, article 21, paragraphes 2 et 3 ; ADR-0007 du plan Griffe.
+- **Code** : `crates/griffe-core/src/prospection/opt_out.rs` `normalize_opt_out_address`, `opt_out_tag`, `ensure_opt_out_key`, `RecordOptOut`, `WithdrawOptOut`
+- **Tests** : `crates/griffe-core/src/prospection/opt_out.rs` `equivalent_writings_of_an_address_normalize_to_the_same_text`, `equivalent_addresses_share_one_tag_and_distinct_ones_do_not`, `an_opposition_is_recorded_once_and_matches_every_writing`, `an_agent_cannot_withdraw_an_opposition_without_a_human`, `no_table_of_the_vault_keeps_the_address_in_clear`, `the_tag_key_survives_format_upgrades_reopening_and_restore`, `two_vaults_give_different_tags_to_the_same_address`
+- **Limite connue** : l’alias + d’une partie locale, les points d’une adresse Gmail et le punycode d’un domaine internationalisé ne sont pas ramenés à une seule écriture : deux écritures donnent deux empreintes. La liste n’est encore consultée par aucun envoi ni exposée dans une interface.
+- **Relu** : 15 décembre 2026, sur `3fae7a31`.
