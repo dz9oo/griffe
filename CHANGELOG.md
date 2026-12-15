@@ -1,6 +1,12 @@
 # Nouveautés
 
-Ce qui change pour qui se sert de Griffe. Une section par version publiée.
+Ce qui change pour qui se sert de Griffe. Une section par version publiée, et Non publié pour ce qui attend la prochaine.
+
+## Non publié
+
+- L'envoi du jour ne poste plus que les relances d'impayé. Une lettre de prospection part toujours à la main.
+- Changer la phrase de passe d'un coffre créé avant la v3 ne rend plus ses justificatifs ni sa boîte illisibles.
+- Ouvrir un coffre déjà créé avance son schéma. La version précédente ne peut plus l'ouvrir.
 
 ## 0.3.22
 
