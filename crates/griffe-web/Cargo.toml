@@ -15,7 +15,7 @@ axum = { version = "0.8.9", features = ["multipart"] }
 griffe-cli = { version = "0.3.22", path = "../griffe-cli" }
 griffe-core = { version = "0.3.22", path = "../griffe-core" }
 griffe-docs = { version = "0.3.22", path = "../griffe-docs" }
-maud = { version = "0.27.0", features = ["axum"] }
+maud = { version = "0.28.0", features = ["axum"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 shell-words = "1.1.1"
