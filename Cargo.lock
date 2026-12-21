@@ -1961,7 +1961,7 @@ dependencies = [
 name = "griffe-mcp"
 version = "0.3.22"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "griffe-cli",
  "griffe-core",
  "griffe-docs",
@@ -1981,7 +1981,7 @@ name = "griffe-web"
 version = "0.3.22"
 dependencies = [
  "axum",
- "base64 0.22.1",
+ "base64 0.23.1",
  "griffe-cli",
  "griffe-core",
  "griffe-docs",
