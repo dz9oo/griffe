@@ -14,7 +14,7 @@ name = "griffe-mcp"
 path = "src/main.rs"
 
 [dependencies]
-base64 = "0.22.1"
+base64 = "0.23.1"
 griffe-cli = { version = "0.3.22", path = "../griffe-cli" }
 griffe-core = { version = "0.3.22", path = "../griffe-core" }
 griffe-docs = { version = "0.3.22", path = "../griffe-docs" }

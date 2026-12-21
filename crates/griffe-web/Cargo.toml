@@ -10,7 +10,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-base64 = "0.22.1"
+base64 = "0.23.1"
 axum = { version = "0.8.9", features = ["multipart"] }
 griffe-cli = { version = "0.3.22", path = "../griffe-cli" }
 griffe-core = { version = "0.3.22", path = "../griffe-core" }
